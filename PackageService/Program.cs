@@ -2,12 +2,12 @@ using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using TestSystem.Core.Interfaces;
-using TestSystem.Core.RabbitModels; // Проверь namespace
+using TestSystem.Core.RabbitModels; 
 using TestSystem.Infrastructure.Data;
 using TestSystem.Infrastructure.Grafana;
 using TestSystem.Infrastructure.Repositories.DapperRepositories;
 using TestSystem.Infrastructure.Repositories.EfCoreRepositories;
-using TestSystem.Infrastructure.RabbitMqService; // Твои новые Rabbit-сервисы
+using TestSystem.Infrastructure.RabbitMqService; 
 using TestSystem.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
