@@ -23,7 +23,7 @@ public class AuthService : IAuthService
         {
             throw new KeyNotFoundException($"User with {request.Email} not found");
         }
-        var isPasswordValid = PasswordHasher.VerifyPassword(request.Password, user.HashPassword);
+        var isPasswordValid = BCrypt.Net.BCrypt.Verify(request.Password, user.HashPassword);
         if (!isPasswordValid)
         {
             throw new UnauthorizedAccessException("Invalid password");
@@ -46,7 +46,7 @@ public class AuthService : IAuthService
         {
             Id = Guid.NewGuid(),
             Email = request.Email,
-            HashPassword = PasswordHasher.HashPassword(request.Password),
+            HashPassword = BCrypt.Net.BCrypt.HashPassword(request.Password),
             Role = UserRole.User,
         };
         await _userRepository.AddAsync(user);
