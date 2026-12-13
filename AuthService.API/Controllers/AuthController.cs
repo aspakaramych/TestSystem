@@ -2,7 +2,9 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TestSystem.Core.Constants;
 using TestSystem.Core.DTOs.AuthService;
+using TestSystem.Core.Entity;
 using TestSystem.Core.Interfaces;
 
 namespace AuthService.API.Controllers;
@@ -24,7 +26,7 @@ public class AuthController : ControllerBase
     public Task<IActionResult> HealthCheck()
     {
         _logger.LogInformation("Health check endpoint called.");
-        return Task.FromResult<IActionResult>(Ok(new { status = "Healthy" }));
+        return Task.FromResult<IActionResult>(Ok(new { status = HealthStatus.Healthy }));
     }
     
     [HttpPost("login")]
@@ -62,7 +64,7 @@ public class AuthController : ControllerBase
         catch (Exception e)
         {
             _logger.LogError(e.Message);
-            return StatusCode(500, e.Message);
+            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
         }
     }
     
@@ -86,7 +88,7 @@ public class AuthController : ControllerBase
         try
         {
             await _authService.RegisterAsync(request);
-            return StatusCode(201);
+            return StatusCode(StatusCodes.Status201Created);
         }
         catch (ArgumentException e)
         {
@@ -96,7 +98,7 @@ public class AuthController : ControllerBase
         catch (Exception e)
         {
             _logger.LogError(e.Message);
-            return StatusCode(500, e.Message);
+            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
         }
     }
 
@@ -110,7 +112,7 @@ public class AuthController : ControllerBase
         {
             return Unauthorized();
         }
-        Response.Headers.Add("X-User-Id", reqUserId.ToString());
+        Response.Headers.Add(HeaderNames.UserId, reqUserId.ToString());
         return Ok();
     }
 
@@ -125,13 +127,13 @@ public class AuthController : ControllerBase
             return Unauthorized();
         }
         var adminClaim = User.FindFirst(ClaimTypes.Role);
-        if (adminClaim == null || adminClaim.Value != "Admin")
+        if (adminClaim == null || adminClaim.Value != nameof(UserRole.Admin))
         {
             return Forbid();
         }
         else
         {
-            Response.Headers.Add("X-User-Id", reqUserId.ToString());
+            Response.Headers.Add(HeaderNames.UserId, reqUserId.ToString());
             return Ok();
         }
     }

@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TestSystem.Core.Constants;
 using TestSystem.Core.DTOs.ClassRoomService;
 using TestSystem.Core.Interfaces;
 
@@ -23,7 +24,7 @@ public class ClassroomsController : ControllerBase
     [HttpGet("classrooms")]
     public async Task<IActionResult> GetClassRooms()
     {
-        var userIdHeader = Request.Headers["X-User-Id"].ToString();
+        var userIdHeader = Request.Headers[HeaderNames.UserId].ToString();
         Guid.TryParse(userIdHeader, out var userId);
 
         try
@@ -33,29 +34,29 @@ public class ClassroomsController : ControllerBase
         }
         catch (Exception e)
         {
-            return StatusCode(500, e.Message);
+            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
         }
     }
 
     [HttpPost("classrooms")]
     public async Task<IActionResult> CreateClassRoom([FromBody] ClassRoomCreateRequest request)
     {
-        var userIdHeader = Request.Headers["X-User-Id"].ToString();
+        var userIdHeader = Request.Headers[HeaderNames.UserId].ToString();
         Guid.TryParse(userIdHeader, out var userId);
         try
         {
             await _classRoomService.CreateClassRoomAsync(request, userId);
-            return StatusCode(201);
+            return StatusCode(StatusCodes.Status201Created);
         }
         catch (Exception e)
         {
-            return StatusCode(500, e.Message);
+            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
         }
     }
     [HttpGet("health")]
     public Task<IActionResult> HealthCheck()
     {
         _logger.LogInformation("Health check endpoint called.");
-        return Task.FromResult<IActionResult>(Ok(new { status = "Healthy" }));
+        return Task.FromResult<IActionResult>(Ok(new { status = HealthStatus.Healthy }));
     }
 }

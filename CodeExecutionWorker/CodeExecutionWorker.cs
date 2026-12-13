@@ -2,6 +2,8 @@ using System.Text;
 using System.Text.Json;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
+using CodeExecutionWorker.Configuration;
+using Microsoft.Extensions.Options;
 
 namespace CodeExecutionWorker;
 public class CodeExecutionWorker : BackgroundService
@@ -16,7 +18,7 @@ public class CodeExecutionWorker : BackgroundService
     private IChannel? _channel;
 
     public CodeExecutionWorker(
-        IConfiguration configuration, 
+        IOptions<RabbitMqOptions> options, 
         RabbitMqPublisher publisher, 
         DockerService dockerService, 
         ILogger<CodeExecutionWorker> logger)
@@ -25,8 +27,9 @@ public class CodeExecutionWorker : BackgroundService
         _dockerService = dockerService;
         _logger = logger;
         
-        _hostname = configuration["RabbitMQ:HostName"] ?? "rabbitmq";
-        _requestQueue = configuration["RabbitMQ:RequestQueue"] ?? "code_executor_request";
+        var rabbitMqOptions = options.Value;
+        _hostname = rabbitMqOptions.HostName;
+        _requestQueue = rabbitMqOptions.RequestQueue;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

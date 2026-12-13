@@ -1,8 +1,10 @@
 using System.Formats.Tar;
 using System.Text;
 using System.Text.Json;
+using CodeExecutionWorker.Configuration;
 using Docker.DotNet;
 using Docker.DotNet.Models;
+using Microsoft.Extensions.Options;
 
 namespace CodeExecutionWorker;
 
@@ -10,12 +12,15 @@ public class DockerService
 {
     private readonly DockerClient _dockerClient;
     private readonly ILogger<DockerService> _logger;
-    private readonly SemaphoreSlim _testSemaphore = new SemaphoreSlim(5);
+    private readonly DockerOptions _dockerOptions;
+    private readonly SemaphoreSlim _testSemaphore;
 
-    public DockerService(ILogger<DockerService> logger)
+    public DockerService(ILogger<DockerService> logger, IOptions<DockerOptions> options)
     {
         _logger = logger;
-        _dockerClient = new DockerClientConfiguration(new Uri("unix:///var/run/docker.sock")).CreateClient();
+        _dockerOptions = options.Value;
+        _dockerClient = new DockerClientConfiguration(new Uri(_dockerOptions.SocketPath)).CreateClient();
+        _testSemaphore = new SemaphoreSlim(_dockerOptions.MaxConcurrentTests);
     }
 
     public async Task<CodeExecutionResult> ExecuteCodeAsync(CodeExecutionRequest request, CancellationToken ct = default)
@@ -39,9 +44,9 @@ public class DockerService
             WorkingDir = containerWorkingDir,
             HostConfig = new HostConfig
             {
-                NetworkMode = "none",
-                Memory = 256 * 1024 * 1024,
-                CPUQuota = 10000,
+                NetworkMode = _dockerOptions.NetworkMode,
+                Memory = _dockerOptions.MemoryLimitBytes,
+                CPUQuota = _dockerOptions.CpuQuota,
             },
             Cmd = new List<string> { "tail", "-f", "/dev/null" }
         };

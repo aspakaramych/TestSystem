@@ -16,7 +16,7 @@ public class TaskService : ITaskService
         _taskRepository = taskRepository;
     }
 
-    public async Task<IEnumerable<TaskResponse>> GetPaginatedAsync(Guid classroomId, int page = 1, int pageSize = 10)
+    public async Task<IEnumerable<TaskResponse>> GetPaginatedAsync(Guid classroomId, int page, int pageSize)
     {
         var tasks = await _dapperTaskRepository.GetPaginatedByClassroomIdAsync(classroomId, page, pageSize);
         return tasks.Select(t => new TaskResponse

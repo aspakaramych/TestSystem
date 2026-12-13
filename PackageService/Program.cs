@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using TestSystem.Core.Configuration;
+using TestSystem.Core.Constants;
 using TestSystem.Core.Interfaces;
 using TestSystem.Core.RabbitModels; 
 using TestSystem.Infrastructure.Data;
@@ -15,13 +17,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddDbContext<ApplicationDbContext>(opt =>
 {
-    opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")).UseSnakeCaseNamingConvention();
+    opt.UseNpgsql(builder.Configuration.GetConnectionString(ConnectionStringNames.Default)).UseSnakeCaseNamingConvention();
 });
 
 builder.Services.AddScoped<DapperDbContext>();
 builder.Services.AddScoped<IDapperPackageRepository, DapperPackageRepository>();
 builder.Services.AddScoped<ITaskEntityRepository, TaskEntityRepository>();
 builder.Services.AddScoped<IPackageRepository, PackageRepository>();
+
+builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection(RabbitMqOptions.SectionName));
+builder.Services.Configure<PaginationOptions>(builder.Configuration.GetSection(PaginationOptions.SectionName));
 
 builder.Services.AddSingleton<ConcurrentDictionary<string, TaskCompletionSource<CodeExecutionResult>>>();
 

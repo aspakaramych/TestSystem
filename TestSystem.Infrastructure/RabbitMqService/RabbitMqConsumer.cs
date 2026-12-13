@@ -1,12 +1,13 @@
 using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
+using TestSystem.Core.Configuration;
 using TestSystem.Core.Entity;
 using TestSystem.Core.Interfaces;
 using TestSystem.Core.RabbitModels;
@@ -24,13 +25,14 @@ public class RabbitMqConsumer : IHostedService, IAsyncDisposable
     private readonly IServiceScopeFactory _scopeFactory;
     
     public RabbitMqConsumer(
-        IConfiguration configuration,
+        IOptions<RabbitMqOptions> options,
         ConcurrentDictionary<string, TaskCompletionSource<CodeExecutionResult>> callbacks, 
         ILogger<RabbitMqConsumer> logger,
         IServiceScopeFactory scopeFactory)
     {
-        _hostname = configuration["RabbitMQ:HostName"] ?? "rabbitmq";
-        _queueName = configuration["RabbitMQ:ResultQueue"] ?? "code_execution_results";
+        var rabbitMqOptions = options.Value;
+        _hostname = rabbitMqOptions.HostName;
+        _queueName = rabbitMqOptions.ResultQueue;
         _callbacks = callbacks;
         _logger = logger;
         _scopeFactory = scopeFactory;

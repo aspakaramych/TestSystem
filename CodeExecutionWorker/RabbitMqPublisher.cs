@@ -1,6 +1,8 @@
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
+using CodeExecutionWorker.Configuration;
 
 namespace CodeExecutionWorker;
 
@@ -12,10 +14,11 @@ public class RabbitMqPublisher : IHostedService, IAsyncDisposable
     private readonly string _queueName;
     private readonly ILogger<RabbitMqPublisher> _logger;
 
-    public RabbitMqPublisher(IConfiguration configuration, ILogger<RabbitMqPublisher> logger)
+    public RabbitMqPublisher(IOptions<RabbitMqOptions> options, ILogger<RabbitMqPublisher> logger)
     {
-        _hostname = configuration["RabbitMQ:HostName"] ?? "rabbitmq";
-        _queueName = configuration["RabbitMQ:ResultQueue"] ?? "code_execution_results";
+        var rabbitMqOptions = options.Value;
+        _hostname = rabbitMqOptions.HostName;
+        _queueName = rabbitMqOptions.ResultQueue;
         _logger = logger;
     }
 

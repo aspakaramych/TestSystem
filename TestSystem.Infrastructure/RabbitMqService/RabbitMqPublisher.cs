@@ -1,9 +1,10 @@
 using System.Text;
 using System.Text.Json;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
+using TestSystem.Core.Configuration;
 
 namespace TestSystem.Infrastructure.RabbitMqService;
 
@@ -15,10 +16,11 @@ public class RabbitMqPublisher : IHostedService, IAsyncDisposable
     private readonly string _defaultQueue;
     private readonly ILogger<RabbitMqPublisher> _logger;
     
-    public RabbitMqPublisher(IConfiguration configuration, ILogger<RabbitMqPublisher> logger)
+    public RabbitMqPublisher(IOptions<RabbitMqOptions> options, ILogger<RabbitMqPublisher> logger)
     {
-        _hostname = configuration["RabbitMQ:HostName"] ?? "localhost";
-        _defaultQueue = configuration["RabbitMQ:RequestQueue"] ?? "code_execution_requests";
+        var rabbitMqOptions = options.Value;
+        _hostname = rabbitMqOptions.HostName;
+        _defaultQueue = rabbitMqOptions.RequestQueue;
         _logger = logger;
     }
 

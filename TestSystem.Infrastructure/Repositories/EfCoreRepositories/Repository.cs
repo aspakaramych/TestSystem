@@ -6,6 +6,8 @@ namespace TestSystem.Infrastructure.Repositories.EfCoreRepositories;
 
 public abstract class Repository<T> : IRepository<T> where T : class
 {
+    private const string IdPropertyName = "Id";
+
     protected ApplicationDbContext _dbContext;
 
     public Repository(ApplicationDbContext dbContext)
@@ -21,7 +23,7 @@ public abstract class Repository<T> : IRepository<T> where T : class
 
     public async Task<T?> GetByIdAsync(Guid id)
     {
-        var result = await _dbContext.Set<T>().FirstOrDefaultAsync(t => EF.Property<Guid>(t, "Id") == id);
+        var result = await _dbContext.Set<T>().FirstOrDefaultAsync(t => EF.Property<Guid>(t, IdPropertyName) == id);
         return result;
     }
 

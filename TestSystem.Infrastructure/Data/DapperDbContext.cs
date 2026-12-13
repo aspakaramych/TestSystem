@@ -1,6 +1,7 @@
 using System.Data;
 using Microsoft.Extensions.Configuration;
 using Npgsql;
+using TestSystem.Core.Constants;
 
 namespace TestSystem.Infrastructure.Data;
 
@@ -12,7 +13,7 @@ public class DapperDbContext
     public DapperDbContext(IConfiguration configuration)
     {
         _configuration = configuration;
-        _connectionString = _configuration.GetConnectionString("DefaultConnection");
+        _connectionString = _configuration.GetConnectionString(ConnectionStringNames.Default);
     }
 
     public IDbConnection CreateConnection() => new NpgsqlConnection(_connectionString);
