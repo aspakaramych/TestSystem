@@ -22,7 +22,7 @@ namespace TestSystem.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("TestSystem.Core.Entity.ClassRoom", b =>
+            modelBuilder.Entity("Classroom.API.Core.Entity.ClassRoom", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -40,7 +40,7 @@ namespace TestSystem.Infrastructure.Migrations
                     b.ToTable("class_rooms", (string)null);
                 });
 
-            modelBuilder.Entity("TestSystem.Core.Entity.Package", b =>
+            modelBuilder.Entity("Classroom.API.Core.Entity.Package", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -83,7 +83,7 @@ namespace TestSystem.Infrastructure.Migrations
                     b.ToTable("packages", (string)null);
                 });
 
-            modelBuilder.Entity("TestSystem.Core.Entity.TaskEntity", b =>
+            modelBuilder.Entity("Classroom.API.Core.Entity.TaskEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -126,7 +126,7 @@ namespace TestSystem.Infrastructure.Migrations
                     b.ToTable("tasks", (string)null);
                 });
 
-            modelBuilder.Entity("TestSystem.Core.Entity.User", b =>
+            modelBuilder.Entity("Classroom.API.Core.Entity.User", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -153,7 +153,7 @@ namespace TestSystem.Infrastructure.Migrations
                     b.ToTable("users", (string)null);
                 });
 
-            modelBuilder.Entity("TestSystem.Core.Entity.UserClassRoom", b =>
+            modelBuilder.Entity("Classroom.API.Core.Entity.UserClassRoom", b =>
                 {
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
@@ -176,16 +176,16 @@ namespace TestSystem.Infrastructure.Migrations
                     b.ToTable("user_class_rooms", (string)null);
                 });
 
-            modelBuilder.Entity("TestSystem.Core.Entity.Package", b =>
+            modelBuilder.Entity("Classroom.API.Core.Entity.Package", b =>
                 {
-                    b.HasOne("TestSystem.Core.Entity.TaskEntity", "Task")
+                    b.HasOne("Classroom.API.Core.Entity.TaskEntity", "Task")
                         .WithMany("Packages")
                         .HasForeignKey("TaskId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_packages_tasks_task_id");
 
-                    b.HasOne("TestSystem.Core.Entity.User", "User")
+                    b.HasOne("Classroom.API.Core.Entity.User", "User")
                         .WithMany("Packages")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -197,9 +197,9 @@ namespace TestSystem.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("TestSystem.Core.Entity.TaskEntity", b =>
+            modelBuilder.Entity("Classroom.API.Core.Entity.TaskEntity", b =>
                 {
-                    b.HasOne("TestSystem.Core.Entity.ClassRoom", "ClassRoom")
+                    b.HasOne("Classroom.API.Core.Entity.ClassRoom", "ClassRoom")
                         .WithMany("Tasks")
                         .HasForeignKey("ClassRoomId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -209,16 +209,16 @@ namespace TestSystem.Infrastructure.Migrations
                     b.Navigation("ClassRoom");
                 });
 
-            modelBuilder.Entity("TestSystem.Core.Entity.UserClassRoom", b =>
+            modelBuilder.Entity("Classroom.API.Core.Entity.UserClassRoom", b =>
                 {
-                    b.HasOne("TestSystem.Core.Entity.ClassRoom", "ClassRoom")
+                    b.HasOne("Classroom.API.Core.Entity.ClassRoom", "ClassRoom")
                         .WithMany("UserClassRooms")
                         .HasForeignKey("ClassRoomId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_class_rooms_class_rooms_class_room_id");
 
-                    b.HasOne("TestSystem.Core.Entity.User", "User")
+                    b.HasOne("Classroom.API.Core.Entity.User", "User")
                         .WithMany("UserClassRooms")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -230,19 +230,19 @@ namespace TestSystem.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("TestSystem.Core.Entity.ClassRoom", b =>
+            modelBuilder.Entity("Classroom.API.Core.Entity.ClassRoom", b =>
                 {
                     b.Navigation("Tasks");
 
                     b.Navigation("UserClassRooms");
                 });
 
-            modelBuilder.Entity("TestSystem.Core.Entity.TaskEntity", b =>
+            modelBuilder.Entity("Classroom.API.Core.Entity.TaskEntity", b =>
                 {
                     b.Navigation("Packages");
                 });
 
-            modelBuilder.Entity("TestSystem.Core.Entity.User", b =>
+            modelBuilder.Entity("Classroom.API.Core.Entity.User", b =>
                 {
                     b.Navigation("Packages");
 

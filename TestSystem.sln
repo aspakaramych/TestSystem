@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestSystem", "TestSystem\TestSystem.csproj", "{F184CFB0-ABF3-4991-9A9A-609EA93A0A9A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Classroom.API", "Classroom.API\Classroom.API.csproj", "{F184CFB0-ABF3-4991-9A9A-609EA93A0A9A}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestSystem.Core", "TestSystem.Core\TestSystem.Core.csproj", "{302D4D06-3A58-4A7C-8F1D-E75BD41BF9F8}"
 EndProject

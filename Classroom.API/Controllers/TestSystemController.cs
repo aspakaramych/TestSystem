@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using TestSystem.Core.DTOs.ClassRoomService;
 using TestSystem.Core.Interfaces;
 
-namespace TestSystem.Controllers;
+namespace Classroom.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
