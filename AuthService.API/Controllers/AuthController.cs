@@ -35,15 +35,7 @@ public class AuthController : ControllerBase
         _logger.LogInformation($"Login request called. Email: {request.Email} Password: {request.Password}");  
         if (!ModelState.IsValid)
         {
-            return BadRequest(new
-            {
-                success = false,
-                message = "Validation failed",
-                errors = ModelState.ToDictionary(
-                    kvp => kvp.Key,
-                    kvp => kvp.Value.Errors.Select(e => e.ErrorMessage).ToArray()
-                )
-            });
+            return ValidationFailed();
         }
 
         try
@@ -51,38 +43,35 @@ public class AuthController : ControllerBase
             var response = await _authService.LoginAsync(request);
             return Ok(response);
         }
-        catch (KeyNotFoundException e)
-        {
-            _logger.LogWarning(e.Message);
-            return NotFound(e.Message);
-        }
-        catch (UnauthorizedAccessException e)
-        {
-            _logger.LogWarning(e.Message);
-            return Unauthorized(e.Message);
-        }
         catch (Exception e)
         {
-            _logger.LogError(e.Message);
-            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
+            return HandleLoginException(e);
         }
     }
     
+    private IActionResult HandleLoginException(Exception exception)
+    {
+        switch (exception)
+        {
+            case KeyNotFoundException:
+                _logger.LogWarning(exception.Message);
+                return NotFound(exception.Message);
+            case UnauthorizedAccessException:
+                _logger.LogWarning(exception.Message);
+                return Unauthorized(exception.Message);
+            default:
+                _logger.LogError(exception.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, exception.Message);
+        }
+    }
+
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
         _logger.LogInformation($"Register request called. Email: {request.Email} Password: {request.Password}");  
         if (!ModelState.IsValid)
         {
-            return BadRequest(new
-            {
-                success = false,
-                message = "Validation failed",
-                errors = ModelState.ToDictionary(
-                    kvp => kvp.Key,
-                    kvp => kvp.Value.Errors.Select(e => e.ErrorMessage).ToArray()
-                )
-            });
+            return ValidationFailed();
         }
 
         try
@@ -90,16 +79,36 @@ public class AuthController : ControllerBase
             await _authService.RegisterAsync(request);
             return StatusCode(StatusCodes.Status201Created);
         }
-        catch (ArgumentException e)
-        {
-            _logger.LogWarning(e.Message);
-            return Conflict(e.Message);
-        }
         catch (Exception e)
         {
-            _logger.LogError(e.Message);
-            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
+            return HandleRegisterException(e);
         }
+    }
+
+    private IActionResult HandleRegisterException(Exception exception)
+    {
+        switch (exception)
+        {
+            case ArgumentException:
+                _logger.LogWarning(exception.Message);
+                return Conflict(exception.Message);
+            default:
+                _logger.LogError(exception.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, exception.Message);
+        }
+    }
+
+    private IActionResult ValidationFailed()
+    {
+        return BadRequest(new
+        {
+            success = false,
+            message = "Validation failed",
+            errors = ModelState.ToDictionary(
+                kvp => kvp.Key,
+                kvp => kvp.Value.Errors.Select(e => e.ErrorMessage).ToArray()
+            )
+        });
     }
 
     [HttpGet("validate")]

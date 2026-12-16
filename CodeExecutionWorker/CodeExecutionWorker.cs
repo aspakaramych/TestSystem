@@ -36,43 +36,7 @@ public class CodeExecutionWorker : BackgroundService
     {
         try
         {
-            var factory = new ConnectionFactory { HostName = _hostname };
-            
-            _connection = await factory.CreateConnectionAsync(stoppingToken);
-            _channel = await _connection.CreateChannelAsync(cancellationToken: stoppingToken);
-
-            await _channel.QueueDeclareAsync(
-                queue: _requestQueue,
-                durable: true,
-                exclusive: false,
-                autoDelete: false,
-                cancellationToken: stoppingToken);
-
-            await _channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false, cancellationToken: stoppingToken);
-
-            var consumer = new AsyncEventingBasicConsumer(_channel);
-            
-            consumer.ReceivedAsync += async (model, ea) =>
-            {
-                var body = ea.Body.ToArray();
-                var json = Encoding.UTF8.GetString(body);
-
-                try
-                {
-                    _logger.LogInformation("Received task from RabbitMQ");
-                    
-                    await ProcessTaskAsync(json);
-
-                    await _channel.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Error processing task from RabbitMQ");
-                    await _channel.BasicNackAsync(ea.DeliveryTag, false, requeue: true, stoppingToken);
-                }
-            };
-            
-            await _channel.BasicConsumeAsync(queue: _requestQueue, autoAck: false, consumer: consumer, cancellationToken: stoppingToken);
+            await StartConsumingAsync(stoppingToken);
 
             _logger.LogInformation("Worker started. Listening to queue: {Queue}", _requestQueue);
             
@@ -85,6 +49,48 @@ public class CodeExecutionWorker : BackgroundService
         catch (Exception ex)
         {
             _logger.LogCritical(ex, "Fatal error in RabbitMQ Worker");
+        }
+    }
+
+    private async Task StartConsumingAsync(CancellationToken stoppingToken)
+    {
+        var factory = new ConnectionFactory { HostName = _hostname };
+
+        _connection = await factory.CreateConnectionAsync(stoppingToken);
+        _channel = await _connection.CreateChannelAsync(cancellationToken: stoppingToken);
+
+        await _channel.QueueDeclareAsync(
+            queue: _requestQueue,
+            durable: true,
+            exclusive: false,
+            autoDelete: false,
+            cancellationToken: stoppingToken);
+
+        await _channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false, cancellationToken: stoppingToken);
+
+        var consumer = new AsyncEventingBasicConsumer(_channel);
+        consumer.ReceivedAsync += async (model, ea) => await HandleMessageAsync(_channel, ea, stoppingToken);
+
+        await _channel.BasicConsumeAsync(queue: _requestQueue, autoAck: false, consumer: consumer, cancellationToken: stoppingToken);
+    }
+
+    private async Task HandleMessageAsync(IChannel channel, BasicDeliverEventArgs ea, CancellationToken stoppingToken)
+    {
+        var body = ea.Body.ToArray();
+        var json = Encoding.UTF8.GetString(body);
+
+        try
+        {
+            _logger.LogInformation("Received task from RabbitMQ");
+
+            await ProcessTaskAsync(json);
+
+            await channel.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error processing task from RabbitMQ");
+            await channel.BasicNackAsync(ea.DeliveryTag, false, requeue: true, stoppingToken);
         }
     }
 

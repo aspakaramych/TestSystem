@@ -54,51 +54,59 @@ public class RabbitMqConsumer : IHostedService, IAsyncDisposable
 
         var eventConsumer = new AsyncEventingBasicConsumer(_channel);
         
-        eventConsumer.ReceivedAsync += async (model, ea) =>
-        {
-            var body = ea.Body.ToArray();
-            var message = Encoding.UTF8.GetString(body);
-            
-            try
-            {
-                var result = JsonSerializer.Deserialize<CodeExecutionResult>(message);
-                if (result == null) throw new JsonException("Deserialization returned null");
-
-                _logger.LogInformation("Processing result for CorrelationId: {CorrId}", result.CorrelationId);
-                
-                using (var scope = _scopeFactory.CreateScope())
-                {
-                    var packageRepository = scope.ServiceProvider.GetRequiredService<IPackageRepository>();
-                    var package = await packageRepository.GetByIdAsync(result.PackageId);
-
-                    if (package != null)
-                    {
-                        package.Status = result.FailedTests == 0 ? PackageStatus.Accepted : PackageStatus.Rejected;
-                        await packageRepository.UpdateAsync(package);
-                        _logger.LogInformation("Package {Id} updated in DB to {Status}", package.Id, package.Status);
-                    }
-                    else
-                    {
-                        _logger.LogWarning("Package {Id} not found in database", result.PackageId);
-                    }
-                }
-                
-                if (_callbacks.TryRemove(result.CorrelationId, out var tsc))
-                {
-                    tsc.SetResult(result);
-                }
-
-                await _channel.BasicAckAsync(ea.DeliveryTag, false);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error processing message: {Message}", message);
-                await _channel.BasicNackAsync(ea.DeliveryTag, false, requeue: false);
-            }
-        };
+        eventConsumer.ReceivedAsync += async (model, ea) => await HandleMessageAsync(_channel, ea);
 
         await _channel.BasicConsumeAsync(queue: _queueName, autoAck: false, consumer: eventConsumer);
         _logger.LogInformation("RabbitMQConsumer started on {Host}, queue {Queue}", _hostname, _queueName);
+    }
+
+    private async Task HandleMessageAsync(IChannel channel, BasicDeliverEventArgs ea)
+    {
+        var body = ea.Body.ToArray();
+        var message = Encoding.UTF8.GetString(body);
+
+        try
+        {
+            var result = JsonSerializer.Deserialize<CodeExecutionResult>(message);
+            if (result == null) throw new JsonException("Deserialization returned null");
+
+            _logger.LogInformation("Processing result for CorrelationId: {CorrId}", result.CorrelationId);
+
+            await UpdatePackageStatusAsync(result);
+            CompleteCallback(result);
+
+            await channel.BasicAckAsync(ea.DeliveryTag, false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error processing message: {Message}", message);
+            await channel.BasicNackAsync(ea.DeliveryTag, false, requeue: false);
+        }
+    }
+
+    private async Task UpdatePackageStatusAsync(CodeExecutionResult result)
+    {
+        using var scope = _scopeFactory.CreateScope();
+        var packageRepository = scope.ServiceProvider.GetRequiredService<IPackageRepository>();
+        var package = await packageRepository.GetByIdAsync(result.PackageId);
+
+        if (package == null)
+        {
+            _logger.LogWarning("Package {Id} not found in database", result.PackageId);
+            return;
+        }
+
+        package.Status = result.FailedTests == 0 ? PackageStatus.Accepted : PackageStatus.Rejected;
+        await packageRepository.UpdateAsync(package);
+        _logger.LogInformation("Package {Id} updated in DB to {Status}", package.Id, package.Status);
+    }
+
+    private void CompleteCallback(CodeExecutionResult result)
+    {
+        if (_callbacks.TryRemove(result.CorrelationId, out var tsc))
+        {
+            tsc.SetResult(result);
+        }
     }
 
     public async Task StopAsync(CancellationToken cancellationToken)

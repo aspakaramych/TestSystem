@@ -40,7 +40,23 @@ public class PackageService : IPackageService
             throw new ArgumentException("Invalid programming language specified.");
         }
 
-        var package = new Package
+        var package = CreatePackageEntity(taskId, userId, packageRequest, language);
+
+        await _packageRepository.AddAsync(package);
+    
+        var task = await _taskRepository.GetByIdAsync(taskId);
+        var correlationId = Guid.NewGuid().ToString();
+    
+        _callbacks.TryAdd(correlationId, new TaskCompletionSource<CodeExecutionResult>());
+
+        var message = CreateExecutionRequest(package, task, packageRequest, correlationId);
+
+        await PublishExecutionRequestAsync(message, correlationId);
+    }
+
+    private static Package CreatePackageEntity(Guid taskId, Guid userId, PackageRequest packageRequest, Language language)
+    {
+        return new Package
         {
             Id = Guid.NewGuid(),
             TaskId = taskId,
@@ -50,16 +66,12 @@ public class PackageService : IPackageService
             Code = packageRequest.Code,
             Language = language
         };
+    }
 
-        await _packageRepository.AddAsync(package);
-    
-        var task = await _taskRepository.GetByIdAsync(taskId);
-        var correlationId = Guid.NewGuid().ToString();
-    
-        var tsc = new TaskCompletionSource<CodeExecutionResult>();
-        _callbacks.TryAdd(correlationId, tsc);
-
-        var message = new CodeExecutionRequest
+    private static CodeExecutionRequest CreateExecutionRequest(
+        Package package, TaskEntity? task, PackageRequest packageRequest, string correlationId)
+    {
+        return new CodeExecutionRequest
         {
             Code = packageRequest.Code,
             Language = packageRequest.Language,
@@ -67,11 +79,14 @@ public class PackageService : IPackageService
             Tests = task.Tests,
             PackageId = package.Id
         };
+    }
 
-        try 
+    private async Task PublishExecutionRequestAsync(CodeExecutionRequest message, string correlationId)
+    {
+        try
         {
-            await _rabbitPublisher.PublishAsync(message); 
-            _logger.LogInformation("Message sent to RabbitMQ for package {PackageId} with CorrelationId {CorrId}", package.Id, correlationId);
+            await _rabbitPublisher.PublishAsync(message);
+            _logger.LogInformation("Message sent to RabbitMQ for package {PackageId} with CorrelationId {CorrId}", message.PackageId, correlationId);
         }
         catch (Exception ex)
         {
