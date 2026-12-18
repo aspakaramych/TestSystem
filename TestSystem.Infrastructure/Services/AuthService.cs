@@ -1,7 +1,6 @@
 using TestSystem.Core.DTOs.AuthService;
 using TestSystem.Core.Entity;
 using TestSystem.Core.Interfaces;
-using TestSystem.Infrastructure.Utils;
 
 namespace TestSystem.Infrastructure.Services;
 
@@ -23,7 +22,7 @@ public class AuthService : IAuthService
         {
             throw new KeyNotFoundException($"User with {request.Email} not found");
         }
-        var isPasswordValid = BCrypt.Net.BCrypt.Verify(request.Password, user.HashPassword);
+        var isPasswordValid = BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash);
         if (!isPasswordValid)
         {
             throw new UnauthorizedAccessException("Invalid password");
@@ -31,7 +30,7 @@ public class AuthService : IAuthService
         var token = _jwtService.GenerateAccessToken(user);
         return new AuthResponse
         {
-            accessToken = token
+            AccessToken = token
         };
     }
 
@@ -46,7 +45,7 @@ public class AuthService : IAuthService
         {
             Id = Guid.NewGuid(),
             Email = request.Email,
-            HashPassword = BCrypt.Net.BCrypt.HashPassword(request.Password),
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             Role = UserRole.User,
         };
         await _userRepository.AddAsync(user);

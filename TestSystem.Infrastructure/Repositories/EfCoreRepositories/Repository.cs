@@ -23,7 +23,7 @@ public abstract class Repository<T> : IRepository<T> where T : class
 
     public async Task<T?> GetByIdAsync(Guid id)
     {
-        var result = await _dbContext.Set<T>().FirstOrDefaultAsync(t => EF.Property<Guid>(t, IdPropertyName) == id);
+        var result = await _dbContext.Set<T>().FirstOrDefaultAsync(entity => EF.Property<Guid>(entity, IdPropertyName) == id);
         return result;
     }
 

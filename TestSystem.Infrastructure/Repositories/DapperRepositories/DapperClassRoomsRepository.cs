@@ -5,13 +5,13 @@ using TestSystem.Infrastructure.Data;
 
 namespace TestSystem.Infrastructure.Repositories.DapperRepositories;
 
-public class DapperClassRoomsRepository : IDapperClassRoomsRepository
+public class DapperClassRoomsRepository : IClassRoomReadRepository
 {
-    private readonly DapperDbContext _context;
+    private readonly NpgsqlConnectionFactory _connectionFactory;
 
-    public DapperClassRoomsRepository(DapperDbContext context)
+    public DapperClassRoomsRepository(NpgsqlConnectionFactory connectionFactory)
     {
-        _context = context;
+        _connectionFactory = connectionFactory;
     }
 
     public async Task<IEnumerable<ClassRoom>?> GetClassRoomsAsync(Guid userId)
@@ -20,7 +20,7 @@ public class DapperClassRoomsRepository : IDapperClassRoomsRepository
                     from class_rooms cr
                     join user_class_rooms ucr on cr.Id = ucr.class_room_id
                     where ucr.user_id = @UserId";
-        using var connection = _context.CreateConnection();
+        using var connection = _connectionFactory.CreateConnection();
         return await connection.QueryAsync<ClassRoom>(sql, new { UserId = userId });
     }
 }

@@ -13,7 +13,7 @@ public class PackageService : IPackageService
     private readonly IPackageRepository _packageRepository;
     private readonly ILogger<PackageService> _logger;
     private readonly RabbitMqPublisher _rabbitPublisher;
-    private readonly IDapperPackageRepository _dapperPackageRepository;
+    private readonly IPackageReadRepository _packageReadRepository;
     private readonly ITaskEntityRepository _taskRepository;
     private readonly ConcurrentDictionary<string, TaskCompletionSource<CodeExecutionResult>> _callbacks;
 
@@ -22,14 +22,14 @@ public class PackageService : IPackageService
         ILogger<PackageService> logger, 
         RabbitMqPublisher rabbitPublisher,
         ITaskEntityRepository taskRepository, 
-        IDapperPackageRepository dapperPackageRepository,
+        IPackageReadRepository packageReadRepository,
         ConcurrentDictionary<string, TaskCompletionSource<CodeExecutionResult>> callbacks) 
     {
         _packageRepository = packageRepository;
         _logger = logger;
         _rabbitPublisher = rabbitPublisher;
         _taskRepository = taskRepository;
-        _dapperPackageRepository = dapperPackageRepository;
+        _packageReadRepository = packageReadRepository;
         _callbacks = callbacks;
     }
     
@@ -98,14 +98,14 @@ public class PackageService : IPackageService
 
     public async Task<ICollection<PackageResponse>> GetPaginatedPackages(int page, int pageSize, Guid userId)
     {
-        var packages = await _dapperPackageRepository.GetPackagesAsync(page, pageSize, userId);
-        return packages.Select(p => new PackageResponse
+        var packages = await _packageReadRepository.GetPackagesAsync(page, pageSize, userId);
+        return packages.Select(package => new PackageResponse
         {
-            Id = p.Id,
-            CreatedAt = p.CreatedAt,
-            Status = p.Status.ToString(),
-            TaskTitle = p.Task.Title,
-            Language = p.Language.ToString(),
+            Id = package.Id,
+            CreatedAt = package.CreatedAt,
+            Status = package.Status.ToString(),
+            TaskTitle = package.Task.Title,
+            Language = package.Language.ToString(),
         }).ToList();
     }
 }

@@ -4,9 +4,9 @@ using TestSystem.Infrastructure.Data;
 
 namespace TestSystem.Infrastructure.Repositories.EfCoreRepositories;
 
-public class UserClassroomsRepository : Repository<UserClassRoom>, IUserClassroomsRepository
+public class UserClassRoomRepository : Repository<UserClassRoom>, IUserClassRoomRepository
 {
-    public UserClassroomsRepository(ApplicationDbContext dbContext) : base(dbContext)
+    public UserClassRoomRepository(ApplicationDbContext dbContext) : base(dbContext)
     {
     }
 }

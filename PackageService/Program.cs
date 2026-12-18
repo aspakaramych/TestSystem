@@ -6,7 +6,7 @@ using TestSystem.Core.Constants;
 using TestSystem.Core.Interfaces;
 using TestSystem.Core.RabbitModels; 
 using TestSystem.Infrastructure.Data;
-using TestSystem.Infrastructure.Grafana;
+using TestSystem.Infrastructure.Monitoring;
 using TestSystem.Infrastructure.Repositories.DapperRepositories;
 using TestSystem.Infrastructure.Repositories.EfCoreRepositories;
 using TestSystem.Infrastructure.RabbitMqService; 
@@ -15,13 +15,13 @@ using TestSystem.Infrastructure.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddDbContext<ApplicationDbContext>(opt =>
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
-    opt.UseNpgsql(builder.Configuration.GetConnectionString(ConnectionStringNames.Default)).UseSnakeCaseNamingConvention();
+    options.UseNpgsql(builder.Configuration.GetConnectionString(ConnectionStringNames.Default)).UseSnakeCaseNamingConvention();
 });
 
-builder.Services.AddScoped<DapperDbContext>();
-builder.Services.AddScoped<IDapperPackageRepository, DapperPackageRepository>();
+builder.Services.AddScoped<NpgsqlConnectionFactory>();
+builder.Services.AddScoped<IPackageReadRepository, DapperPackageRepository>();
 builder.Services.AddScoped<ITaskEntityRepository, TaskEntityRepository>();
 builder.Services.AddScoped<IPackageRepository, PackageRepository>();
 

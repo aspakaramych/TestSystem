@@ -59,7 +59,7 @@ services:
   
   classrooms-service:
     build: 
-      dockerfile: DockerFile.Projects
+      dockerfile: Dockerfile.Classrooms
     depends_on:
       db:
         condition: service_healthy

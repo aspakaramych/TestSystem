@@ -6,29 +6,29 @@ using CodeExecutionWorker.Configuration;
 using Microsoft.Extensions.Options;
 
 namespace CodeExecutionWorker;
-public class CodeExecutionWorker : BackgroundService
+public class CodeExecutionBackgroundService : BackgroundService
 {
     private readonly RabbitMqPublisher _publisher; 
     private readonly DockerService _dockerService;
-    private readonly ILogger<CodeExecutionWorker> _logger;
-    private readonly string _hostname;
+    private readonly ILogger<CodeExecutionBackgroundService> _logger;
+    private readonly string _hostName;
     private readonly string _requestQueue;
     
     private IConnection? _connection;
     private IChannel? _channel;
 
-    public CodeExecutionWorker(
+    public CodeExecutionBackgroundService(
         IOptions<RabbitMqOptions> options, 
         RabbitMqPublisher publisher, 
         DockerService dockerService, 
-        ILogger<CodeExecutionWorker> logger)
+        ILogger<CodeExecutionBackgroundService> logger)
     {
         _publisher = publisher;
         _dockerService = dockerService;
         _logger = logger;
         
         var rabbitMqOptions = options.Value;
-        _hostname = rabbitMqOptions.HostName;
+        _hostName = rabbitMqOptions.HostName;
         _requestQueue = rabbitMqOptions.RequestQueue;
     }
 
@@ -54,7 +54,7 @@ public class CodeExecutionWorker : BackgroundService
 
     private async Task StartConsumingAsync(CancellationToken stoppingToken)
     {
-        var factory = new ConnectionFactory { HostName = _hostname };
+        var factory = new ConnectionFactory { HostName = _hostName };
 
         _connection = await factory.CreateConnectionAsync(stoppingToken);
         _channel = await _connection.CreateChannelAsync(cancellationToken: stoppingToken);
@@ -69,14 +69,14 @@ public class CodeExecutionWorker : BackgroundService
         await _channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false, cancellationToken: stoppingToken);
 
         var consumer = new AsyncEventingBasicConsumer(_channel);
-        consumer.ReceivedAsync += async (model, ea) => await HandleMessageAsync(_channel, ea, stoppingToken);
+        consumer.ReceivedAsync += async (sender, eventArgs) => await HandleMessageAsync(_channel, eventArgs, stoppingToken);
 
         await _channel.BasicConsumeAsync(queue: _requestQueue, autoAck: false, consumer: consumer, cancellationToken: stoppingToken);
     }
 
-    private async Task HandleMessageAsync(IChannel channel, BasicDeliverEventArgs ea, CancellationToken stoppingToken)
+    private async Task HandleMessageAsync(IChannel channel, BasicDeliverEventArgs eventArgs, CancellationToken stoppingToken)
     {
-        var body = ea.Body.ToArray();
+        var body = eventArgs.Body.ToArray();
         var json = Encoding.UTF8.GetString(body);
 
         try
@@ -85,12 +85,12 @@ public class CodeExecutionWorker : BackgroundService
 
             await ProcessTaskAsync(json);
 
-            await channel.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
+            await channel.BasicAckAsync(eventArgs.DeliveryTag, false, stoppingToken);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing task from RabbitMQ");
-            await channel.BasicNackAsync(ea.DeliveryTag, false, requeue: true, stoppingToken);
+            await channel.BasicNackAsync(eventArgs.DeliveryTag, false, requeue: true, stoppingToken);
         }
     }
 
@@ -103,7 +103,7 @@ public class CodeExecutionWorker : BackgroundService
         
         var result = await _dockerService.ExecuteCodeAsync(request);
 
-        await _publisher.ProduceAsync(result);   
+        await _publisher.PublishAsync(result);   
     }
 
     public override async void Dispose()

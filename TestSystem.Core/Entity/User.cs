@@ -11,7 +11,8 @@ public class User
 
     public string Email { get; set; }
 
-    public string HashPassword { get; set; }
+    [Column("hash_password")]
+    public string PasswordHash { get; set; }
 
     public UserRole Role { get; set; }
     

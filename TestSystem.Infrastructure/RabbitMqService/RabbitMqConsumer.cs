@@ -18,7 +18,7 @@ public class RabbitMqConsumer : IHostedService, IAsyncDisposable
 {
     private IConnection? _connection;
     private IChannel? _channel;
-    private readonly string _hostname;
+    private readonly string _hostName;
     private readonly string _queueName;
     private readonly ConcurrentDictionary<string, TaskCompletionSource<CodeExecutionResult>> _callbacks;
     private readonly ILogger<RabbitMqConsumer> _logger;
@@ -31,7 +31,7 @@ public class RabbitMqConsumer : IHostedService, IAsyncDisposable
         IServiceScopeFactory scopeFactory)
     {
         var rabbitMqOptions = options.Value;
-        _hostname = rabbitMqOptions.HostName;
+        _hostName = rabbitMqOptions.HostName;
         _queueName = rabbitMqOptions.ResultQueue;
         _callbacks = callbacks;
         _logger = logger;
@@ -40,7 +40,7 @@ public class RabbitMqConsumer : IHostedService, IAsyncDisposable
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        var factory = new ConnectionFactory() { HostName = _hostname };
+        var factory = new ConnectionFactory() { HostName = _hostName };
          
         _connection = await factory.CreateConnectionAsync(cancellationToken);
         _channel = await _connection.CreateChannelAsync(cancellationToken: cancellationToken);
@@ -54,15 +54,15 @@ public class RabbitMqConsumer : IHostedService, IAsyncDisposable
 
         var eventConsumer = new AsyncEventingBasicConsumer(_channel);
         
-        eventConsumer.ReceivedAsync += async (model, ea) => await HandleMessageAsync(_channel, ea);
+        eventConsumer.ReceivedAsync += async (sender, eventArgs) => await HandleMessageAsync(_channel, eventArgs);
 
         await _channel.BasicConsumeAsync(queue: _queueName, autoAck: false, consumer: eventConsumer);
-        _logger.LogInformation("RabbitMQConsumer started on {Host}, queue {Queue}", _hostname, _queueName);
+        _logger.LogInformation("RabbitMQConsumer started on {Host}, queue {Queue}", _hostName, _queueName);
     }
 
-    private async Task HandleMessageAsync(IChannel channel, BasicDeliverEventArgs ea)
+    private async Task HandleMessageAsync(IChannel channel, BasicDeliverEventArgs eventArgs)
     {
-        var body = ea.Body.ToArray();
+        var body = eventArgs.Body.ToArray();
         var message = Encoding.UTF8.GetString(body);
 
         try
@@ -75,12 +75,12 @@ public class RabbitMqConsumer : IHostedService, IAsyncDisposable
             await UpdatePackageStatusAsync(result);
             CompleteCallback(result);
 
-            await channel.BasicAckAsync(ea.DeliveryTag, false);
+            await channel.BasicAckAsync(eventArgs.DeliveryTag, false);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing message: {Message}", message);
-            await channel.BasicNackAsync(ea.DeliveryTag, false, requeue: false);
+            await channel.BasicNackAsync(eventArgs.DeliveryTag, false, requeue: false);
         }
     }
 
@@ -103,9 +103,9 @@ public class RabbitMqConsumer : IHostedService, IAsyncDisposable
 
     private void CompleteCallback(CodeExecutionResult result)
     {
-        if (_callbacks.TryRemove(result.CorrelationId, out var tsc))
+        if (_callbacks.TryRemove(result.CorrelationId, out var completionSource))
         {
-            tsc.SetResult(result);
+            completionSource.SetResult(result);
         }
     }
 

@@ -2,7 +2,7 @@ using TestSystem.Core.Entity;
 
 namespace TestSystem.Core.Interfaces;
 
-public interface IDapperPackageRepository
+public interface IPackageReadRepository
 {
     Task<ICollection<Package>> GetPackagesAsync(int page, int pageSize, Guid userId);
 }

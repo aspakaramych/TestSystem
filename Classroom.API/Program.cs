@@ -3,7 +3,7 @@ using Scalar.AspNetCore;
 using TestSystem.Core.Constants;
 using TestSystem.Core.Interfaces;
 using TestSystem.Infrastructure.Data;
-using TestSystem.Infrastructure.Grafana;
+using TestSystem.Infrastructure.Monitoring;
 using TestSystem.Infrastructure.Repositories.DapperRepositories;
 using TestSystem.Infrastructure.Repositories.EfCoreRepositories;
 using TestSystem.Infrastructure.Services;
@@ -12,14 +12,14 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 builder.Services.AddControllers();
-builder.Services.AddDbContext<ApplicationDbContext>(opt =>
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
-    opt.UseNpgsql(builder.Configuration.GetConnectionString(ConnectionStringNames.Default)).UseSnakeCaseNamingConvention();
+    options.UseNpgsql(builder.Configuration.GetConnectionString(ConnectionStringNames.Default)).UseSnakeCaseNamingConvention();
 });
-builder.Services.AddScoped<DapperDbContext>();
+builder.Services.AddScoped<NpgsqlConnectionFactory>();
 builder.Services.AddScoped<IClassRoomsRepository, ClassRoomsRepository>();
-builder.Services.AddScoped<IUserClassroomsRepository, UserClassroomsRepository>();
-builder.Services.AddScoped<IDapperClassRoomsRepository, DapperClassRoomsRepository>();
+builder.Services.AddScoped<IUserClassRoomRepository, UserClassRoomRepository>();
+builder.Services.AddScoped<IClassRoomReadRepository, DapperClassRoomsRepository>();
 builder.Services.AddScoped<IClassRoomService, ClassRoomService>();
 builder.Services.AddLogging();
 builder.Services.AddOpenApi();

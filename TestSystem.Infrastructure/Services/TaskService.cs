@@ -7,22 +7,22 @@ namespace TestSystem.Infrastructure.Services;
 
 public class TaskService : ITaskService
 {
-    private readonly IDapperTaskEntityRepository _dapperTaskRepository;
+    private readonly ITaskEntityReadRepository _taskEntityReadRepository;
     private readonly ITaskEntityRepository _taskRepository;
     
-    public TaskService(IDapperTaskEntityRepository dapperTaskRepository, ITaskEntityRepository taskRepository)
+    public TaskService(ITaskEntityReadRepository taskEntityReadRepository, ITaskEntityRepository taskRepository)
     {
-        _dapperTaskRepository = dapperTaskRepository;
+        _taskEntityReadRepository = taskEntityReadRepository;
         _taskRepository = taskRepository;
     }
 
     public async Task<IEnumerable<TaskResponse>> GetPaginatedAsync(Guid classroomId, int page, int pageSize)
     {
-        var tasks = await _dapperTaskRepository.GetPaginatedByClassroomIdAsync(classroomId, page, pageSize);
-        return tasks.Select(t => new TaskResponse
+        var tasks = await _taskEntityReadRepository.GetPaginatedByClassRoomIdAsync(classroomId, page, pageSize);
+        return tasks.Select(task => new TaskResponse
         {
-            Id = t.Id,
-            Title = t.Title,
+            Id = task.Id,
+            Title = task.Title,
         });
     }
 

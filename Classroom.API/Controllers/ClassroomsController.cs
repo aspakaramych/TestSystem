@@ -32,9 +32,9 @@ public class ClassroomsController : ControllerBase
             var classRooms = await _classRoomService.GetClassRoomsAsync(userId);
             return Ok(classRooms);
         }
-        catch (Exception e)
+        catch (Exception exception)
         {
-            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
+            return StatusCode(StatusCodes.Status500InternalServerError, exception.Message);
         }
     }
 
@@ -48,9 +48,9 @@ public class ClassroomsController : ControllerBase
             await _classRoomService.CreateClassRoomAsync(request, userId);
             return StatusCode(StatusCodes.Status201Created);
         }
-        catch (Exception e)
+        catch (Exception exception)
         {
-            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
+            return StatusCode(StatusCodes.Status500InternalServerError, exception.Message);
         }
     }
     [HttpGet("health")]

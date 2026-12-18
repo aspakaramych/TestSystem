@@ -5,12 +5,12 @@ using TestSystem.Core.Constants;
 
 namespace TestSystem.Infrastructure.Data;
 
-public class DapperDbContext
+public class NpgsqlConnectionFactory
 {
     private readonly IConfiguration _configuration;
     private readonly string _connectionString;
 
-    public DapperDbContext(IConfiguration configuration)
+    public NpgsqlConnectionFactory(IConfiguration configuration)
     {
         _configuration = configuration;
         _connectionString = _configuration.GetConnectionString(ConnectionStringNames.Default);

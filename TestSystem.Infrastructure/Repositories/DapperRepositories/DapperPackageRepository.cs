@@ -5,13 +5,13 @@ using TestSystem.Infrastructure.Data;
 
 namespace TestSystem.Infrastructure.Repositories.DapperRepositories;
 
-public class DapperPackageRepository : IDapperPackageRepository
+public class DapperPackageRepository : IPackageReadRepository
 {
-    private readonly DapperDbContext _dbContext;
+    private readonly NpgsqlConnectionFactory _connectionFactory;
 
-    public DapperPackageRepository(DapperDbContext dbContext)
+    public DapperPackageRepository(NpgsqlConnectionFactory connectionFactory)
     {
-        _dbContext = dbContext;
+        _connectionFactory = connectionFactory;
     }
     
     public async Task<ICollection<Package>> GetPackagesAsync(int page, int pageSize, Guid userId)
@@ -27,7 +27,7 @@ public class DapperPackageRepository : IDapperPackageRepository
         order by p.created_at desc
         OFFSET @offset ROWS 
         FETCH NEXT @pageSize ROWS ONLY";
-        using var connection = _dbContext.CreateConnection();
+        using var connection = _connectionFactory.CreateConnection();
         var packages = await connection.QueryAsync<Package, TaskEntity, Package>(
             sql,
             (package, task) =>

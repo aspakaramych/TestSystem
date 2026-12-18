@@ -10,14 +10,14 @@ public class RabbitMqPublisher : IHostedService, IAsyncDisposable
 {
     private IConnection? _connection;
     private IChannel? _channel;
-    private readonly string _hostname;
+    private readonly string _hostName;
     private readonly string _queueName;
     private readonly ILogger<RabbitMqPublisher> _logger;
 
     public RabbitMqPublisher(IOptions<RabbitMqOptions> options, ILogger<RabbitMqPublisher> logger)
     {
         var rabbitMqOptions = options.Value;
-        _hostname = rabbitMqOptions.HostName;
+        _hostName = rabbitMqOptions.HostName;
         _queueName = rabbitMqOptions.ResultQueue;
         _logger = logger;
     }
@@ -26,7 +26,7 @@ public class RabbitMqPublisher : IHostedService, IAsyncDisposable
     {
         try
         {
-            var factory = new ConnectionFactory { HostName = _hostname };
+            var factory = new ConnectionFactory { HostName = _hostName };
             
             _connection = await factory.CreateConnectionAsync(cancellationToken);
             _channel = await _connection.CreateChannelAsync(cancellationToken: cancellationToken);
@@ -38,7 +38,7 @@ public class RabbitMqPublisher : IHostedService, IAsyncDisposable
                 autoDelete: false,
                 cancellationToken: cancellationToken);
 
-            _logger.LogInformation("RabbitMQ Publisher started. Host: {Host}, Queue: {Queue}", _hostname, _queueName);
+            _logger.LogInformation("RabbitMQ Publisher started. Host: {Host}, Queue: {Queue}", _hostName, _queueName);
         }
         catch (Exception ex)
         {
@@ -47,7 +47,7 @@ public class RabbitMqPublisher : IHostedService, IAsyncDisposable
         }
     }
 
-    public async Task ProduceAsync(CodeExecutionResult message)
+    public async Task PublishAsync(CodeExecutionResult message)
     {
         if (_channel == null || !_channel.IsOpen)
         {

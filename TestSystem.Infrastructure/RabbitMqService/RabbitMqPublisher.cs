@@ -12,21 +12,21 @@ public class RabbitMqPublisher : IHostedService, IAsyncDisposable
 {
     private IConnection? _connection;
     private IChannel? _channel;
-    private readonly string _hostname;
+    private readonly string _hostName;
     private readonly string _defaultQueue;
     private readonly ILogger<RabbitMqPublisher> _logger;
     
     public RabbitMqPublisher(IOptions<RabbitMqOptions> options, ILogger<RabbitMqPublisher> logger)
     {
         var rabbitMqOptions = options.Value;
-        _hostname = rabbitMqOptions.HostName;
+        _hostName = rabbitMqOptions.HostName;
         _defaultQueue = rabbitMqOptions.RequestQueue;
         _logger = logger;
     }
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        var factory = new ConnectionFactory { HostName = _hostname };
+        var factory = new ConnectionFactory { HostName = _hostName };
         _connection = await factory.CreateConnectionAsync(cancellationToken);
         _channel = await _connection.CreateChannelAsync(cancellationToken: cancellationToken);
         
@@ -38,7 +38,7 @@ public class RabbitMqPublisher : IHostedService, IAsyncDisposable
             arguments: null,
             cancellationToken: cancellationToken);
 
-        _logger.LogInformation("RabbitMQPublisher started. Host: {Host}, Queue: {Queue}", _hostname, _defaultQueue);
+        _logger.LogInformation("RabbitMQPublisher started. Host: {Host}, Queue: {Queue}", _hostName, _defaultQueue);
     }
     
     public async Task PublishAsync<T>(T message, string? routingKey = null)

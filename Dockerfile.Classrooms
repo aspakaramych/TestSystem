@@ -1,18 +1,18 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["TestSystem/TestSystem.csproj", "TestSystem/"]
+COPY ["Classroom.API/Classroom.API.csproj", "Classroom.API/"]
 COPY ["TestSystem.Core/TestSystem.Core.csproj", "TestSystem.Core/"]
 COPY ["TestSystem.Infrastructure/TestSystem.Infrastructure.csproj", "TestSystem.Infrastructure/"]
-RUN dotnet restore "TestSystem/TestSystem.csproj"
+RUN dotnet restore "Classroom.API/Classroom.API.csproj"
 COPY . .
-WORKDIR "/src/TestSystem"
-RUN dotnet build "TestSystem.csproj" -c Release -o /app/build
+WORKDIR "/src/Classroom.API"
+RUN dotnet build "Classroom.API.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "TestSystem.csproj" -c Release -o /app/publish
+RUN dotnet publish "Classroom.API.csproj" -c Release -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 EXPOSE 8081
-ENTRYPOINT ["dotnet", "TestSystem.dll"]
+ENTRYPOINT ["dotnet", "Classroom.API.dll"]

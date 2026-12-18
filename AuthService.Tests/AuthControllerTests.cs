@@ -34,7 +34,7 @@ public class AuthControllerTests
     [Fact]
     public async Task Login_InvalidModelState_ReturnsBadRequest()
     {
-        var loginReq = new LoginRequest
+        var loginRequest = new LoginRequest
         {
             Email = "",
             Password = "",
@@ -42,7 +42,7 @@ public class AuthControllerTests
         _authController.ModelState.AddModelError("Email", "The Email field is required.");
         _authController.ModelState.AddModelError("Password", "The Password field is required.");
         
-        var result = await _authController.Login(loginReq);
+        var result = await _authController.Login(loginRequest);
         
         result.Should().BeOfType<BadRequestObjectResult>();
         var badRequestResult = result as BadRequestObjectResult;
@@ -52,28 +52,28 @@ public class AuthControllerTests
     [Fact]
     public async Task Login_NotFound_ReturnsNotFound()
     {
-        var loginReq = new LoginRequest
+        var loginRequest = new LoginRequest
         {
             Email = "someemailwhichnotexist@mail.ru",
             Password = "oksdkfopskfope"
         };
-        _authServiceMock.Setup(x => x.LoginAsync(loginReq))
-            .ThrowsAsync(new KeyNotFoundException($"User with {loginReq.Email} not found"));
-        var result = await _authController.Login(loginReq);
+        _authServiceMock.Setup(service => service.LoginAsync(loginRequest))
+            .ThrowsAsync(new KeyNotFoundException($"User with {loginRequest.Email} not found"));
+        var result = await _authController.Login(loginRequest);
         result.Should().BeOfType<NotFoundObjectResult>();
     }
     
     [Fact]
-    public async Task Register_WithInvalid_Request()
+    public async Task Register_InvalidModelState_ReturnsBadRequest()
     {
-        var registerReq = new RegisterRequest
+        var registerRequest = new RegisterRequest
         {
             Email = "invalidemail",
             Password = "short"
         };
         _authController.ModelState.AddModelError("Email", "Email is invalid.");
         _authController.ModelState.AddModelError("Password", "Password must be at least 6 characters");
-        var result = await _authController.Register(registerReq);
+        var result = await _authController.Register(registerRequest);
         result.Should().BeOfType<BadRequestObjectResult>();
         var badRequestResult = result as BadRequestObjectResult;
         badRequestResult.Value.Should().NotBeNull();

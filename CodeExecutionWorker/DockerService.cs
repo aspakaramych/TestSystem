@@ -25,40 +25,40 @@ public class DockerService
         _testSemaphore = new SemaphoreSlim(_dockerOptions.MaxConcurrentTests);
     }
 
-    public async Task<CodeExecutionResult> ExecuteCodeAsync(CodeExecutionRequest request, CancellationToken ct = default)
+    public async Task<CodeExecutionResult> ExecuteCodeAsync(CodeExecutionRequest request, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Processing request {CorrelationId}", request.CorrelationId);
         
         var tests = DeserializeTests(request.Tests);
         var (dockerImage, codeFileName, executionCommand) = GetLanguageSettings(request.Language);
 
-        await EnsureDockerImageExist(dockerImage, ct);
+        await EnsureDockerImageExists(dockerImage, cancellationToken);
 
-        var containerId = await CreateContainerAsync(dockerImage, ct);
+        var containerId = await CreateContainerAsync(dockerImage, cancellationToken);
 
         try
         {
-            await _dockerClient.Containers.StartContainerAsync(containerId, null, ct);
-            await UploadCodeAsync(containerId, codeFileName, request.Code, ct);
+            await _dockerClient.Containers.StartContainerAsync(containerId, null, cancellationToken);
+            await UploadCodeAsync(containerId, codeFileName, request.Code, cancellationToken);
 
-            var results = await RunTestsAsync(containerId, executionCommand, tests, ct);
+            var results = await RunTestsAsync(containerId, executionCommand, tests, cancellationToken);
 
             return CreateResult(request, results);
         }
         finally
         {
-            await RemoveContainerAsync(containerId, ct);
+            await RemoveContainerAsync(containerId, cancellationToken);
         }
     }
 
-    private async Task<bool> RunSingleTestWithSemaphoreAsync(string containerId, string command, TestModel test, CancellationToken ct)
+    private async Task<bool> RunTestAsync(string containerId, string command, TestCase test, CancellationToken cancellationToken)
     {
-        await _testSemaphore.WaitAsync(ct);
+        await _testSemaphore.WaitAsync(cancellationToken);
         try
         {
-            var (stdout, stderr) = await ExecuteCommandInContainerAsync(containerId, command, test.In, ct);
+            var (stdout, stderr) = await ExecuteCommandInContainerAsync(containerId, command, test.Input, cancellationToken);
 
-            return IsTestPassed(stdout, stderr, test.Out);
+            return IsTestPassed(stdout, stderr, test.ExpectedOutput);
         }
         catch (Exception ex)
         {
@@ -71,15 +71,15 @@ public class DockerService
         }
     }
 
-    private List<TestModel> DeserializeTests(string testsJson)
+    private List<TestCase> DeserializeTests(string testsJson)
     {
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        var tests = JsonSerializer.Deserialize<List<TestModel>>(testsJson, options) ?? new();
+        var tests = JsonSerializer.Deserialize<List<TestCase>>(testsJson, options) ?? new();
         _logger.LogInformation(tests.Count.ToString());
         return tests;
     }
 
-    private async Task<string> CreateContainerAsync(string dockerImage, CancellationToken ct)
+    private async Task<string> CreateContainerAsync(string dockerImage, CancellationToken cancellationToken)
     {
         var createParams = new CreateContainerParameters
         {
@@ -97,26 +97,26 @@ public class DockerService
             Cmd = new List<string> { "tail", "-f", "/dev/null" }
         };
 
-        var container = await _dockerClient.Containers.CreateContainerAsync(createParams, ct);
+        var container = await _dockerClient.Containers.CreateContainerAsync(createParams, cancellationToken);
         return container.ID;
     }
 
-    private async Task UploadCodeAsync(string containerId, string codeFileName, string code, CancellationToken ct)
+    private async Task UploadCodeAsync(string containerId, string codeFileName, string code, CancellationToken cancellationToken)
     {
         using var tarStream = CreateTar(codeFileName, code);
         await _dockerClient.Containers.ExtractArchiveToContainerAsync(containerId,
-            new ContainerPathStatParameters { Path = ContainerWorkingDir }, tarStream, ct);
+            new ContainerPathStatParameters { Path = ContainerWorkingDir }, tarStream, cancellationToken);
     }
 
-    private async Task<bool[]> RunTestsAsync(string containerId, string executionCommand, List<TestModel> tests,
-        CancellationToken ct)
+    private async Task<bool[]> RunTestsAsync(string containerId, string executionCommand, List<TestCase> tests,
+        CancellationToken cancellationToken)
     {
-        var testTasks = tests.Select(test => RunSingleTestWithSemaphoreAsync(containerId, executionCommand, test, ct));
+        var testTasks = tests.Select(test => RunTestAsync(containerId, executionCommand, test, cancellationToken));
         return await Task.WhenAll(testTasks);
     }
 
     private async Task<(string Stdout, string Stderr)> ExecuteCommandInContainerAsync(
-        string containerId, string command, string input, CancellationToken ct)
+        string containerId, string command, string input, CancellationToken cancellationToken)
     {
         var execParams = new ContainerExecCreateParameters
         {
@@ -126,14 +126,14 @@ public class DockerService
             Cmd = new List<string> { "sh", "-c", command }
         };
 
-        var exec = await _dockerClient.Exec.ExecCreateContainerAsync(containerId, execParams, ct);
+        var exec = await _dockerClient.Exec.ExecCreateContainerAsync(containerId, execParams, cancellationToken);
 
-        using var stream = await _dockerClient.Exec.StartAndAttachContainerExecAsync(exec.ID, false, ct);
+        using var stream = await _dockerClient.Exec.StartAndAttachContainerExecAsync(exec.ID, false, cancellationToken);
 
         var inputBytes = Encoding.UTF8.GetBytes(input + "\n");
-        await stream.WriteAsync(inputBytes, 0, inputBytes.Length, ct);
+        await stream.WriteAsync(inputBytes, 0, inputBytes.Length, cancellationToken);
 
-        return await stream.ReadOutputToEndAsync(ct);
+        return await stream.ReadOutputToEndAsync(cancellationToken);
     }
 
     private bool IsTestPassed(string stdout, string stderr, string expectedOutput)
@@ -157,10 +157,10 @@ public class DockerService
         };
     }
 
-    private async Task RemoveContainerAsync(string containerId, CancellationToken ct)
+    private async Task RemoveContainerAsync(string containerId, CancellationToken cancellationToken)
     {
         await _dockerClient.Containers.RemoveContainerAsync(containerId,
-            new ContainerRemoveParameters { Force = true }, ct);
+            new ContainerRemoveParameters { Force = true }, cancellationToken);
     }
 
     private (string Image, string FileName, string Command) GetLanguageSettings(string language)
@@ -177,7 +177,7 @@ public class DockerService
         };
     }
 
-    private async Task EnsureDockerImageExist(string dockerImage, CancellationToken ct)
+    private async Task EnsureDockerImageExists(string dockerImage, CancellationToken cancellationToken)
     {
         var images = await _dockerClient.Images.ListImagesAsync(new ImagesListParameters
         {
@@ -185,7 +185,7 @@ public class DockerService
             {
                 { "reference", new Dictionary<string, bool> { { dockerImage, true } } }
             }
-        }, ct);
+        }, cancellationToken);
 
         if (images.Count == 0)
         {
@@ -195,7 +195,7 @@ public class DockerService
             {
                 FromImage = parts[0],
                 Tag = parts.Length > 1 ? parts[1] : "latest"
-            }, null, new Progress<JSONMessage>(), ct);
+            }, null, new Progress<JSONMessage>(), cancellationToken);
         }
     }
 

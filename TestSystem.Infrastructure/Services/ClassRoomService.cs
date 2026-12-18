@@ -6,27 +6,27 @@ namespace TestSystem.Infrastructure.Services;
 
 public class ClassRoomService : IClassRoomService
 {
-    private readonly IDapperClassRoomsRepository _dapperClassRoomsRepository;
+    private readonly IClassRoomReadRepository _classRoomReadRepository;
     private readonly IClassRoomsRepository _classRoomsRepository;
-    private readonly IUserClassroomsRepository _userClassroomsRepository;
+    private readonly IUserClassRoomRepository _userClassRoomRepository;
 
-    public ClassRoomService(IDapperClassRoomsRepository dapperClassRoomsRepository, IClassRoomsRepository classRoomsRepository, IUserClassroomsRepository userClassroomsRepository)
+    public ClassRoomService(IClassRoomReadRepository classRoomReadRepository, IClassRoomsRepository classRoomsRepository, IUserClassRoomRepository userClassRoomRepository)
     {
-        _dapperClassRoomsRepository = dapperClassRoomsRepository;
+        _classRoomReadRepository = classRoomReadRepository;
         _classRoomsRepository = classRoomsRepository;
-        _userClassroomsRepository = userClassroomsRepository;
+        _userClassRoomRepository = userClassRoomRepository;
     }
     
     public async Task<IEnumerable<ClassRoomResponse>> GetClassRoomsAsync(Guid userId)
     {
-        var classRooms = await _dapperClassRoomsRepository.GetClassRoomsAsync(userId);
+        var classRooms = await _classRoomReadRepository.GetClassRoomsAsync(userId);
         if (classRooms == null)
             return Enumerable.Empty<ClassRoomResponse>();
 
-        return classRooms.Select(cr => new ClassRoomResponse
+        return classRooms.Select(classRoom => new ClassRoomResponse
         {
-            Id = cr.Id,
-            Title = cr.Title,
+            Id = classRoom.Id,
+            Title = classRoom.Title,
         });
     }
 
@@ -44,6 +44,6 @@ public class ClassRoomService : IClassRoomService
             ClassRoomId = newClassRoom.Id,
             Role = UserRoleInClassRoom.Teacher
         };
-        await _userClassroomsRepository.AddAsync(userClassRoom);
+        await _userClassRoomRepository.AddAsync(userClassRoom);
     }
 }

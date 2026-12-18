@@ -5,17 +5,17 @@ using Microsoft.IdentityModel.Tokens;
 using TestSystem.Core.Configuration;
 using TestSystem.Core.Entity;
 
-namespace TestSystem.Infrastructure.Utils;
+namespace TestSystem.Infrastructure.Services;
 
 public class JwtService
 {
-    private readonly JwtSettings _jwtSettings;
+    private readonly JwtOptions _jwtOptions;
     private readonly SymmetricSecurityKey _signingKey;
 
-    public JwtService(JwtSettings jwtSettings)
+    public JwtService(JwtOptions jwtOptions)
     {
-        _jwtSettings = jwtSettings;
-        _signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Secret));
+        _jwtOptions = jwtOptions;
+        _signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.Secret));
     }
     public string GenerateAccessToken(User user)
     {
@@ -25,10 +25,10 @@ public class JwtService
             new Claim(JwtRegisteredClaimNames.Email, user.Email),
             new Claim(ClaimTypes.Role, user.Role.ToString()),
         };
-        var creds = new SigningCredentials(_signingKey, SecurityAlgorithms.HmacSha256);
+        var credentials = new SigningCredentials(_signingKey, SecurityAlgorithms.HmacSha256);
 
-        var token = new JwtSecurityToken(issuer: _jwtSettings.Issuer, audience: _jwtSettings.Audience, claims: claims,
-            signingCredentials: creds, expires: DateTime.UtcNow.AddMinutes(_jwtSettings.AccessTokenExpirationMinutes));
+        var token = new JwtSecurityToken(issuer: _jwtOptions.Issuer, audience: _jwtOptions.Audience, claims: claims,
+            signingCredentials: credentials, expires: DateTime.UtcNow.AddMinutes(_jwtOptions.AccessTokenExpirationMinutes));
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 }

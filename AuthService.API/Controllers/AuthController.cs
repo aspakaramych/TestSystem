@@ -43,9 +43,9 @@ public class AuthController : ControllerBase
             var response = await _authService.LoginAsync(request);
             return Ok(response);
         }
-        catch (Exception e)
+        catch (Exception exception)
         {
-            return HandleLoginException(e);
+            return HandleLoginException(exception);
         }
     }
     
@@ -79,9 +79,9 @@ public class AuthController : ControllerBase
             await _authService.RegisterAsync(request);
             return StatusCode(StatusCodes.Status201Created);
         }
-        catch (Exception e)
+        catch (Exception exception)
         {
-            return HandleRegisterException(e);
+            return HandleRegisterException(exception);
         }
     }
 
@@ -117,11 +117,11 @@ public class AuthController : ControllerBase
     {
         var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ??
                           User.FindFirst(JwtRegisteredClaimNames.Sub);
-        if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var reqUserId))
+        if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
         {
             return Unauthorized();
         }
-        Response.Headers.Add(HeaderNames.UserId, reqUserId.ToString());
+        Response.Headers.Add(HeaderNames.UserId, userId.ToString());
         return Ok();
     }
 
@@ -131,18 +131,18 @@ public class AuthController : ControllerBase
     {
         var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ??
                           User.FindFirst(JwtRegisteredClaimNames.Sub);
-        if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var reqUserId))
+        if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
         {
             return Unauthorized();
         }
-        var adminClaim = User.FindFirst(ClaimTypes.Role);
-        if (adminClaim == null || adminClaim.Value != nameof(UserRole.Admin))
+        var roleClaim = User.FindFirst(ClaimTypes.Role);
+        if (roleClaim == null || roleClaim.Value != nameof(UserRole.Admin))
         {
             return Forbid();
         }
         else
         {
-            Response.Headers.Add(HeaderNames.UserId, reqUserId.ToString());
+            Response.Headers.Add(HeaderNames.UserId, userId.ToString());
             return Ok();
         }
     }

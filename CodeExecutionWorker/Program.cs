@@ -8,7 +8,7 @@ builder.Services.Configure<DockerOptions>(builder.Configuration.GetSection(Docke
 builder.Services.AddSingleton<DockerService>();
 builder.Services.AddSingleton<RabbitMqPublisher>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<RabbitMqPublisher>());
-builder.Services.AddHostedService<CodeExecutionWorker.CodeExecutionWorker>();
+builder.Services.AddHostedService<CodeExecutionBackgroundService>();
 
 var host = builder.Build();
 host.Run();

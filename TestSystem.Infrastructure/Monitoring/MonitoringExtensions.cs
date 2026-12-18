@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 
-namespace TestSystem.Infrastructure.Grafana;
+namespace TestSystem.Infrastructure.Monitoring;
 
 public static class MonitoringExtensions
 {

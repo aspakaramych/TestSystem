@@ -30,9 +30,9 @@ public class PackageController : ControllerBase
             await _packageService.CreatePackage(taskId, userId, request);
             return Ok();
         }
-        catch (Exception e)
+        catch (Exception exception)
         {
-            return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
+            return StatusCode(StatusCodes.Status500InternalServerError, exception.Message);
         }
     }
     [HttpGet("packages")]

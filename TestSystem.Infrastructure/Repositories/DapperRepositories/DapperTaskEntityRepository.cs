@@ -5,23 +5,23 @@ using TestSystem.Infrastructure.Data;
 
 namespace TestSystem.Infrastructure.Repositories.DapperRepositories;
 
-public class DapperTaskEntityRepository : IDapperTaskEntityRepository
+public class DapperTaskEntityRepository : ITaskEntityReadRepository
 {
-    private readonly DapperDbContext _context;
+    private readonly NpgsqlConnectionFactory _connectionFactory;
 
-    public DapperTaskEntityRepository(DapperDbContext context)
+    public DapperTaskEntityRepository(NpgsqlConnectionFactory connectionFactory)
     {
-        _context = context;
+        _connectionFactory = connectionFactory;
     }
 
-    public async Task<IEnumerable<TaskEntity>> GetByClassroomIdAsync(Guid classroomId)
+    public async Task<IEnumerable<TaskEntity>> GetByClassRoomIdAsync(Guid classroomId)
     {
         var sql = @"select t.id, t.title from tasks as t where classroomId = @ClassroomId";
-        using var connection = _context.CreateConnection();
+        using var connection = _connectionFactory.CreateConnection();
         return await connection.QueryAsync<TaskEntity>(sql, new { ClassroomId = classroomId });
     }
 
-    public async Task<IEnumerable<TaskEntity>> GetPaginatedByClassroomIdAsync(Guid classroomId, int page, int pageSize)
+    public async Task<IEnumerable<TaskEntity>> GetPaginatedByClassRoomIdAsync(Guid classroomId, int page, int pageSize)
     {
         var offset = (page - 1) * pageSize;
         var sql = @"
@@ -31,7 +31,7 @@ public class DapperTaskEntityRepository : IDapperTaskEntityRepository
     ORDER BY t.id 
     OFFSET @offset ROWS 
     FETCH NEXT @pageSize ROWS ONLY";
-        using var connection = _context.CreateConnection();
+        using var connection = _connectionFactory.CreateConnection();
         return await connection.QueryAsync<TaskEntity>(sql, new { classroomId, offset, pageSize });
     }
 }
