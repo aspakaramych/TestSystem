@@ -2,9 +2,9 @@ namespace TestSystem.Core.DTOs.PackageService;
 
 public class PackageResponse
 {
-    public Guid Id { get; set; }
-    public string TaskTitle { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public string Language { get; set; }
-    public string Status { get; set; }
+    public Guid Id { get; init; }
+    public string TaskTitle { get; init; }
+    public DateTime CreatedAt { get; init; }
+    public string Language { get; init; }
+    public string Status { get; init; }
 }

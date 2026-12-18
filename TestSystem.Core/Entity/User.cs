@@ -7,17 +7,17 @@ public class User
 {
     [Key]
 
-    public Guid Id { get; set; }
+    public Guid Id { get; init; }
 
-    public string Email { get; set; }
+    public string Email { get; init; }
 
     [Column("hash_password")]
-    public string PasswordHash { get; set; }
+    public string PasswordHash { get; init; }
 
-    public UserRole Role { get; set; }
-    
-    public IEnumerable<UserClassRoom> UserClassRooms { get; set; }
-    public IEnumerable<Package> Packages { get; set; }
+    public UserRole Role { get; init; }
+
+    public ICollection<UserClassRoom> UserClassRooms { get; private set; } = new List<UserClassRoom>();
+    public ICollection<Package> Packages { get; private set; } = new List<Package>();
 }
 
 public enum UserRole

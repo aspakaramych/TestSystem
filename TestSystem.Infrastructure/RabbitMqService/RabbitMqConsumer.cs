@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,7 +7,6 @@ using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using TestSystem.Core.Configuration;
-using TestSystem.Core.Entity;
 using TestSystem.Core.Interfaces;
 using TestSystem.Core.RabbitModels;
 
@@ -20,21 +18,20 @@ public class RabbitMqConsumer : IHostedService, IAsyncDisposable
     private IChannel? _channel;
     private readonly string _hostName;
     private readonly string _queueName;
-    // Отложенные результаты выполнения по CorrelationId; заполняются, когда воркер присылает результат.
-    private readonly ConcurrentDictionary<string, TaskCompletionSource<CodeExecutionResult>> _callbacks;
+    private readonly ExecutionCallbackRegistry _executionCallbacks;
     private readonly ILogger<RabbitMqConsumer> _logger;
     private readonly IServiceScopeFactory _scopeFactory;
     
     public RabbitMqConsumer(
         IOptions<RabbitMqOptions> options,
-        ConcurrentDictionary<string, TaskCompletionSource<CodeExecutionResult>> callbacks, 
+        ExecutionCallbackRegistry executionCallbacks, 
         ILogger<RabbitMqConsumer> logger,
         IServiceScopeFactory scopeFactory)
     {
         var rabbitMqOptions = options.Value;
         _hostName = rabbitMqOptions.HostName;
         _queueName = rabbitMqOptions.ResultQueue;
-        _callbacks = callbacks;
+        _executionCallbacks = executionCallbacks;
         _logger = logger;
         _scopeFactory = scopeFactory;
     }
@@ -74,7 +71,7 @@ public class RabbitMqConsumer : IHostedService, IAsyncDisposable
             _logger.LogInformation("Processing result for CorrelationId: {CorrId}", result.CorrelationId);
 
             await UpdatePackageStatusAsync(result);
-            CompleteCallback(result);
+            _executionCallbacks.Complete(result);
 
             await channel.BasicAckAsync(eventArgs.DeliveryTag, false);
         }
@@ -98,18 +95,9 @@ public class RabbitMqConsumer : IHostedService, IAsyncDisposable
             return;
         }
 
-        // Пакет принят, только если все тесты пройдены.
-        package.Status = result.FailedTests == 0 ? PackageStatus.Accepted : PackageStatus.Rejected;
+        package.ApplyExecutionResult(result);
         await packageRepository.UpdateAsync(package);
         _logger.LogInformation("Package {Id} updated in DB to {Status}", package.Id, package.Status);
-    }
-
-    private void CompleteCallback(CodeExecutionResult result)
-    {
-        if (_callbacks.TryRemove(result.CorrelationId, out var completionSource))
-        {
-            completionSource.SetResult(result);
-        }
     }
 
     public async Task StopAsync(CancellationToken cancellationToken)

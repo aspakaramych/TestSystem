@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using TestSystem.Core.Interfaces;
 using TestSystem.Infrastructure.Data;
@@ -9,13 +10,18 @@ public abstract class Repository<T> : IRepository<T> where T : class
     // У сущностей нет общего интерфейса с Id, поэтому имя свойства задаётся строкой.
     private const string IdPropertyName = "Id";
 
-    protected ApplicationDbContext _dbContext;
+    private readonly ApplicationDbContext _dbContext;
 
     public Repository(ApplicationDbContext dbContext)
     {
         _dbContext = dbContext;
     }
     
+    protected Task<T?> FindAsync(Expression<Func<T, bool>> predicate)
+    {
+        return _dbContext.Set<T>().FirstOrDefaultAsync(predicate);
+    }
+
     public async Task AddAsync(T entity)
     {
         await _dbContext.Set<T>().AddAsync(entity);

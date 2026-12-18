@@ -3,26 +3,25 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TestSystem.Core.Entity;
 
-
 public class TaskEntity
 {
     [Key]
-    public Guid Id { get; set; }
+    public Guid Id { get; init; }
 
-    public string Title { get; set; }
+    public string Title { get; init; }
 
-    public string Description { get; set; }
- 
-    public string? InputSample { get; set; }
+    public string Description { get; init; }
 
-    public string? OutputSample { get; set; }
+    public string? InputSample { get; init; }
+
+    public string? OutputSample { get; init; }
 
     /// <summary>
     /// Тесты задачи в формате JSON: массив объектов [{ "in": "входные данные", "out": "ожидаемый вывод" }].
     /// </summary>
-    public string Tests { get; set; }
+    public string Tests { get; init; }
 
-    public Guid ClassRoomId { get; set; }
-    public ClassRoom ClassRoom { get; set; }
-    public IEnumerable<Package> Packages { get; set; }
+    public Guid ClassRoomId { get; init; }
+    public ClassRoom ClassRoom { get; private set; }
+    public ICollection<Package> Packages { get; private set; } = new List<Package>();
 }

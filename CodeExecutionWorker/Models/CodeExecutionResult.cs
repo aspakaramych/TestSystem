@@ -2,8 +2,8 @@
 
 public class CodeExecutionResult
 {
-    public int PassedTests { get; set; }
-    public int FailedTests { get; set; }
-    public string CorrelationId { get; set; }
-    public Guid PackageId { get; set; }
+    public int PassedTests { get; init; }
+    public int FailedTests { get; init; }
+    public string CorrelationId { get; init; }
+    public Guid PackageId { get; init; }
 }

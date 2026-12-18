@@ -81,9 +81,4 @@ public class RabbitMqPublisher : IHostedService, IAsyncDisposable
         if (_channel is { IsOpen: true }) await _channel.CloseAsync();
         if (_connection is { IsOpen: true }) await _connection.CloseAsync();
     }
-
-    public void Dispose()
-    {
-        DisposeAsync().AsTask().GetAwaiter().GetResult();
-    }
 }

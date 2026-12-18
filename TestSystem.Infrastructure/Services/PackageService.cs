@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using TestSystem.Core.DTOs.PackageService;
 using TestSystem.Core.Entity;
@@ -15,8 +14,7 @@ public class PackageService : IPackageService
     private readonly RabbitMqPublisher _rabbitPublisher;
     private readonly IPackageReadRepository _packageReadRepository;
     private readonly ITaskEntityRepository _taskRepository;
-    // Отложенные результаты выполнения по CorrelationId; заполняются, когда воркер присылает результат.
-    private readonly ConcurrentDictionary<string, TaskCompletionSource<CodeExecutionResult>> _callbacks;
+    private readonly ExecutionCallbackRegistry _executionCallbacks;
 
     public PackageService(
         IPackageRepository packageRepository, 
@@ -24,14 +22,14 @@ public class PackageService : IPackageService
         RabbitMqPublisher rabbitPublisher,
         ITaskEntityRepository taskRepository, 
         IPackageReadRepository packageReadRepository,
-        ConcurrentDictionary<string, TaskCompletionSource<CodeExecutionResult>> callbacks) 
+        ExecutionCallbackRegistry executionCallbacks) 
     {
         _packageRepository = packageRepository;
         _logger = logger;
         _rabbitPublisher = rabbitPublisher;
         _taskRepository = taskRepository;
         _packageReadRepository = packageReadRepository;
-        _callbacks = callbacks;
+        _executionCallbacks = executionCallbacks;
     }
     
     public async Task CreatePackage(Guid taskId, Guid userId, PackageRequest packageRequest)
@@ -41,32 +39,18 @@ public class PackageService : IPackageService
             throw new ArgumentException("Invalid programming language specified.");
         }
 
-        var package = CreatePackageEntity(taskId, userId, packageRequest, language);
+        var package = Package.Create(taskId, userId, packageRequest.Code, language);
 
         await _packageRepository.AddAsync(package);
     
         var task = await _taskRepository.GetByIdAsync(taskId);
         var correlationId = Guid.NewGuid().ToString();
     
-        _callbacks.TryAdd(correlationId, new TaskCompletionSource<CodeExecutionResult>());
+        _executionCallbacks.Register(correlationId);
 
         var message = CreateExecutionRequest(package, task, packageRequest, correlationId);
 
         await PublishExecutionRequestAsync(message, correlationId);
-    }
-
-    private static Package CreatePackageEntity(Guid taskId, Guid userId, PackageRequest packageRequest, Language language)
-    {
-        return new Package
-        {
-            Id = Guid.NewGuid(),
-            TaskId = taskId,
-            UserId = userId,
-            CreatedAt = DateTime.UtcNow,
-            Status = PackageStatus.Pending,
-            Code = packageRequest.Code,
-            Language = language
-        };
     }
 
     private static CodeExecutionRequest CreateExecutionRequest(
@@ -92,7 +76,7 @@ public class PackageService : IPackageService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to send message to RabbitMQ");
-            _callbacks.TryRemove(correlationId, out _);
+            _executionCallbacks.Remove(correlationId);
             throw;
         }
     }

@@ -1,8 +1,8 @@
 public class CodeExecutionRequest
 {
-    public string Code { get; set; }
-    public string Language { get; set; }
-    public string Tests { get; set; }
-    public string CorrelationId { get; set; }
-    public Guid PackageId { get; set; }
+    public string Code { get; init; }
+    public string Language { get; init; }
+    public string Tests { get; init; }
+    public string CorrelationId { get; init; }
+    public Guid PackageId { get; init; }
 }

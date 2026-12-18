@@ -6,9 +6,9 @@ namespace TestSystem.Core.Entity;
 public class ClassRoom
 {
     [Key]
-    public Guid Id { get; set; }
-    public string Title { get; set; }
-    
-    public IEnumerable<UserClassRoom> UserClassRooms { get; set; } 
-    public IEnumerable<TaskEntity> Tasks { get; set; }
+    public Guid Id { get; init; }
+    public string Title { get; init; }
+
+    public ICollection<UserClassRoom> UserClassRooms { get; private set; } = new List<UserClassRoom>();
+    public ICollection<TaskEntity> Tasks { get; private set; } = new List<TaskEntity>();
 }

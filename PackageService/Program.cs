@@ -1,10 +1,8 @@
-using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using TestSystem.Core.Configuration;
 using TestSystem.Core.Constants;
 using TestSystem.Core.Interfaces;
-using TestSystem.Core.RabbitModels; 
 using TestSystem.Infrastructure.Data;
 using TestSystem.Infrastructure.Monitoring;
 using TestSystem.Infrastructure.Repositories.DapperRepositories;
@@ -28,7 +26,7 @@ builder.Services.AddScoped<IPackageRepository, PackageRepository>();
 builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection(RabbitMqOptions.SectionName));
 builder.Services.Configure<PaginationOptions>(builder.Configuration.GetSection(PaginationOptions.SectionName));
 
-builder.Services.AddSingleton<ConcurrentDictionary<string, TaskCompletionSource<CodeExecutionResult>>>();
+builder.Services.AddSingleton<ExecutionCallbackRegistry>();
 
 builder.Services.AddSingleton<RabbitMqPublisher>();
 
