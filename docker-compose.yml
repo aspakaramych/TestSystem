@@ -79,6 +79,7 @@ services:
     build:
       dockerfile: Dockerfile.Packages
     environment:
+      # Настройки RabbitMQ в виде переменных окружения: двойное подчёркивание заменяет двоеточие раздела appsettings.
       - RabbitMQ__HostName=rabbitmq 
       - RabbitMQ__RequestQueue=code_execution_requests
       - RabbitMQ__ResultQueue=code_execution_results
@@ -95,6 +96,7 @@ services:
     build:
       dockerfile: Dockerfile.Worker
     volumes:
+      # Docker socket нужен воркеру, чтобы запускать контейнеры с решениями.
       - /var/run/docker.sock:/var/run/docker.sock  
     environment:
       - RabbitMQ__HostName=rabbitmq 

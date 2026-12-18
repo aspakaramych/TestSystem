@@ -17,7 +17,9 @@ public class TaskEntity
 
     public string? OutputSample { get; set; }
 
-    [DataType("JSONB")]
+    /// <summary>
+    /// Тесты задачи в формате JSON: массив объектов [{ "in": "входные данные", "out": "ожидаемый вывод" }].
+    /// </summary>
     public string Tests { get; set; }
 
     public Guid ClassRoomId { get; set; }

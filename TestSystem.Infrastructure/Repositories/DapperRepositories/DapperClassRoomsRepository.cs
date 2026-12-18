@@ -16,6 +16,7 @@ public class DapperClassRoomsRepository : IClassRoomReadRepository
 
     public async Task<IEnumerable<ClassRoom>?> GetClassRoomsAsync(Guid userId)
     {
+        // Аудитории, в которых пользователь состоит.
         var sql = @"select cr.*
                     from class_rooms cr
                     join user_class_rooms ucr on cr.Id = ucr.class_room_id

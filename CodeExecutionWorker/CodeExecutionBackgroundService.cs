@@ -66,6 +66,7 @@ public class CodeExecutionBackgroundService : BackgroundService
             autoDelete: false,
             cancellationToken: stoppingToken);
 
+        // Сообщения берутся по одному: следующее не обрабатывается, пока текущее не подтверждено.
         await _channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false, cancellationToken: stoppingToken);
 
         var consumer = new AsyncEventingBasicConsumer(_channel);
@@ -90,6 +91,7 @@ public class CodeExecutionBackgroundService : BackgroundService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing task from RabbitMQ");
+            // При ошибке сообщение возвращается в очередь и будет обработано повторно.
             await channel.BasicNackAsync(eventArgs.DeliveryTag, false, requeue: true, stoppingToken);
         }
     }

@@ -111,6 +111,8 @@ public class AuthController : ControllerBase
         });
     }
 
+    // Оба метода вызываются nginx (auth_request). При успехе nginx передаёт значение
+    // заголовка X-User-Id из ответа в остальные сервисы.
     [HttpGet("validate")]
     [Authorize]
     public async Task<IActionResult> Validate()
@@ -125,6 +127,7 @@ public class AuthController : ControllerBase
         return Ok();
     }
 
+    // То же самое, но пропускает только пользователей с ролью Admin.
     [HttpGet("validate_admin")]
     [Authorize]
     public async Task<IActionResult> ValidateRole()

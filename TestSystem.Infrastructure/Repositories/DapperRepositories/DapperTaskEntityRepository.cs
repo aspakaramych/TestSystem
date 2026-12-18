@@ -24,6 +24,7 @@ public class DapperTaskEntityRepository : ITaskEntityReadRepository
     public async Task<IEnumerable<TaskEntity>> GetPaginatedByClassRoomIdAsync(Guid classroomId, int page, int pageSize)
     {
         var offset = (page - 1) * pageSize;
+        // Задачи одной аудитории постранично; offset вычисляется по номеру страницы.
         var sql = @"
     SELECT t.id, t.title 
     FROM tasks AS t 

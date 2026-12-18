@@ -38,6 +38,7 @@ public class ClassRoomService : IClassRoomService
             Title = request.Title
         };
         await _classRoomsRepository.AddAsync(newClassRoom);
+        // Создатель аудитории становится её преподавателем.
         var userClassRoom = new UserClassRoom
         {
             UserId = userId,

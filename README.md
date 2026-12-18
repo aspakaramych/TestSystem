@@ -6,7 +6,7 @@
 ### Сервисы и порты:
 * **Nginx (Gateway):** http://localhost (Порт 80)
 * **Auth Service:** — Авторизация и пользователи
-* **Classrooms Service:** Управление проектами и аудиториями
+* **Classrooms Service:** Управление аудиториями
 * **Task Service:** Управление задачами
 * **Package Service:** Обработка пакетов заданий
 * **Run Worker:** Выполнение кода (Docker-out-of-Docker)
@@ -82,7 +82,7 @@ docker-compose up --build -d
 | `description` | string | ✅ | Описание |
 | `inputSample` | string | ❌ | Пример входных данных |
 | `outputSample` | string | ❌ | Пример выходных данных |
-| `tests` | string | ❌ | Код тестов |
+| `tests` | string | ❌ | Тесты в формате JSON |
 
 Тесты должны быть вида: "[{ \"in\": \"\", \"out\": \"Hello world\" }, ...]"
 

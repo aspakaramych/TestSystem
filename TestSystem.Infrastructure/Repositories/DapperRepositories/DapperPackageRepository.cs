@@ -16,6 +16,8 @@ public class DapperPackageRepository : IPackageReadRepository
     
     public async Task<ICollection<Package>> GetPackagesAsync(int page, int pageSize, Guid userId)
     {
+        // Выбирает пакеты пользователя вместе с названием задачи.
+        // splitOn = "id" отмечает начало колонок задачи: у обеих таблиц первая колонка называется id.
         var offset = (page - 1) * pageSize;
         var sql = @"
         select 

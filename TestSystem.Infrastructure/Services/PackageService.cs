@@ -15,6 +15,7 @@ public class PackageService : IPackageService
     private readonly RabbitMqPublisher _rabbitPublisher;
     private readonly IPackageReadRepository _packageReadRepository;
     private readonly ITaskEntityRepository _taskRepository;
+    // Отложенные результаты выполнения по CorrelationId; заполняются, когда воркер присылает результат.
     private readonly ConcurrentDictionary<string, TaskCompletionSource<CodeExecutionResult>> _callbacks;
 
     public PackageService(

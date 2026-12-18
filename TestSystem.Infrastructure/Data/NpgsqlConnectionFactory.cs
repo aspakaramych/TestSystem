@@ -16,6 +16,7 @@ public class NpgsqlConnectionFactory
         _connectionString = _configuration.GetConnectionString(ConnectionStringNames.Default);
     }
 
+    /// <summary>Создаёт закрытое соединение: Dapper открывает его сам перед выполнением запроса.</summary>
     public IDbConnection CreateConnection() => new NpgsqlConnection(_connectionString);
     
     public IDbConnection CreateOpenConnection()

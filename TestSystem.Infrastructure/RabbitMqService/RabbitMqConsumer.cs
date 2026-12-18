@@ -20,6 +20,7 @@ public class RabbitMqConsumer : IHostedService, IAsyncDisposable
     private IChannel? _channel;
     private readonly string _hostName;
     private readonly string _queueName;
+    // Отложенные результаты выполнения по CorrelationId; заполняются, когда воркер присылает результат.
     private readonly ConcurrentDictionary<string, TaskCompletionSource<CodeExecutionResult>> _callbacks;
     private readonly ILogger<RabbitMqConsumer> _logger;
     private readonly IServiceScopeFactory _scopeFactory;
@@ -80,6 +81,7 @@ public class RabbitMqConsumer : IHostedService, IAsyncDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing message: {Message}", message);
+            // При ошибке сообщение не возвращается в очередь.
             await channel.BasicNackAsync(eventArgs.DeliveryTag, false, requeue: false);
         }
     }
@@ -96,6 +98,7 @@ public class RabbitMqConsumer : IHostedService, IAsyncDisposable
             return;
         }
 
+        // Пакет принят, только если все тесты пройдены.
         package.Status = result.FailedTests == 0 ? PackageStatus.Accepted : PackageStatus.Rejected;
         await packageRepository.UpdateAsync(package);
         _logger.LogInformation("Package {Id} updated in DB to {Status}", package.Id, package.Status);

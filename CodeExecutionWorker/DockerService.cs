@@ -94,6 +94,7 @@ public class DockerService
                 Memory = _dockerOptions.MemoryLimitBytes,
                 CPUQuota = _dockerOptions.CpuQuota,
             },
+            // Контейнер держится запущенным: тесты выполняются в нём отдельными командами.
             Cmd = new List<string> { "tail", "-f", "/dev/null" }
         };
 
@@ -111,6 +112,7 @@ public class DockerService
     private async Task<bool[]> RunTestsAsync(string containerId, string executionCommand, List<TestCase> tests,
         CancellationToken cancellationToken)
     {
+        // Тесты выполняются параллельно; число одновременно выполняемых ограничено семафором.
         var testTasks = tests.Select(test => RunTestAsync(containerId, executionCommand, test, cancellationToken));
         return await Task.WhenAll(testTasks);
     }
@@ -143,6 +145,8 @@ public class DockerService
             _logger.LogWarning("Error: {stderr}", stderr);
         }
 
+        // Тест пройден, если программа ничего не писала в stderr и вывод совпал с ожидаемым;
+        // пробелы по краям не учитываются.
         return string.IsNullOrWhiteSpace(stderr) && stdout.Trim() == expectedOutput.Trim();
     }
 
@@ -167,10 +171,14 @@ public class DockerService
     {
         return language.ToLower() switch
         {
+            // Образ, имя файла с решением и команда запуска: компиляция и запуск выполняются одной командой.
             "python" => ("python:3.9-slim-buster", "main.py", "python /app/main.py"),
+            // Создаёт проект из шаблона и заменяет Program.cs решением пользователя.
             "csharp" => ("mcr.microsoft.com/dotnet/sdk:9.0", "Program.cs", 
                 "dotnet new console --force -n app > /dev/null && mv /app/Program.cs app/Program.cs && dotnet run --project app/app.csproj"),
+            // Компилирует app.java и запускает класс app.
             "java"   => ("amazoncorretto:17-alpine", "app.java", "javac /app/app.java && java -cp /app app"),
+            // Компилирует main.cpp и запускает получившийся бинарник.
             "cpp"    => ("gcc:latest", "main.cpp", "g++ /app/main.cpp -o main && ./main"),
             "go"     => ("golang:latest", "main.go", "go run /app/main.go"),
             _        => throw new NotSupportedException($"Language {language} is not supported")
