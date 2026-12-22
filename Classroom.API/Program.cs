@@ -17,8 +17,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString(ConnectionStringNames.Default)).UseSnakeCaseNamingConvention();
 });
 builder.Services.AddScoped<NpgsqlConnectionFactory>();
-builder.Services.AddScoped<IClassRoomsRepository, ClassRoomsRepository>();
-builder.Services.AddScoped<IUserClassRoomRepository, UserClassRoomRepository>();
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IClassRoomReadRepository, DapperClassRoomsRepository>();
 builder.Services.AddScoped<IClassRoomService, ClassRoomService>();
 builder.Services.AddLogging();

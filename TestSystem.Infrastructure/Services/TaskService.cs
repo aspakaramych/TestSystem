@@ -8,9 +8,9 @@ namespace TestSystem.Infrastructure.Services;
 public class TaskService : ITaskService
 {
     private readonly ITaskEntityReadRepository _taskEntityReadRepository;
-    private readonly ITaskEntityRepository _taskRepository;
+    private readonly IRepository<TaskEntity> _taskRepository;
     
-    public TaskService(ITaskEntityReadRepository taskEntityReadRepository, ITaskEntityRepository taskRepository)
+    public TaskService(ITaskEntityReadRepository taskEntityReadRepository, IRepository<TaskEntity> taskRepository)
     {
         _taskEntityReadRepository = taskEntityReadRepository;
         _taskRepository = taskRepository;

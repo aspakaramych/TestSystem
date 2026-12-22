@@ -5,7 +5,7 @@ using TestSystem.Infrastructure.Data;
 
 namespace TestSystem.Infrastructure.Repositories.EfCoreRepositories;
 
-public abstract class Repository<T> : IRepository<T> where T : class
+public class Repository<T> : IRepository<T> where T : class
 {
     // У сущностей нет общего интерфейса с Id, поэтому имя свойства задаётся строкой.
     private const string IdPropertyName = "Id";

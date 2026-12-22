@@ -9,18 +9,18 @@ namespace TestSystem.Infrastructure.Services;
 
 public class PackageService : IPackageService
 {
-    private readonly IPackageRepository _packageRepository;
+    private readonly IRepository<Package> _packageRepository;
     private readonly ILogger<PackageService> _logger;
     private readonly RabbitMqPublisher _rabbitPublisher;
     private readonly IPackageReadRepository _packageReadRepository;
-    private readonly ITaskEntityRepository _taskRepository;
+    private readonly IRepository<TaskEntity> _taskRepository;
     private readonly ExecutionCallbackRegistry _executionCallbacks;
 
     public PackageService(
-        IPackageRepository packageRepository, 
+        IRepository<Package> packageRepository, 
         ILogger<PackageService> logger, 
         RabbitMqPublisher rabbitPublisher,
-        ITaskEntityRepository taskRepository, 
+        IRepository<TaskEntity> taskRepository, 
         IPackageReadRepository packageReadRepository,
         ExecutionCallbackRegistry executionCallbacks) 
     {

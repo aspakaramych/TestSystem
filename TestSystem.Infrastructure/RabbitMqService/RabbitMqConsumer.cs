@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using TestSystem.Core.Configuration;
+using TestSystem.Core.Entity;
 using TestSystem.Core.Interfaces;
 using TestSystem.Core.RabbitModels;
 
@@ -86,7 +87,7 @@ public class RabbitMqConsumer : IHostedService, IAsyncDisposable
     private async Task UpdatePackageStatusAsync(CodeExecutionResult result)
     {
         using var scope = _scopeFactory.CreateScope();
-        var packageRepository = scope.ServiceProvider.GetRequiredService<IPackageRepository>();
+        var packageRepository = scope.ServiceProvider.GetRequiredService<IRepository<Package>>();
         var package = await packageRepository.GetByIdAsync(result.PackageId);
 
         if (package == null)

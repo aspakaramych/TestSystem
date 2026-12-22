@@ -17,7 +17,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 });
 builder.Services.AddScoped<NpgsqlConnectionFactory>();
 builder.Services.AddScoped<ITaskEntityReadRepository, DapperTaskEntityRepository>();
-builder.Services.AddScoped<ITaskEntityRepository, TaskEntityRepository>();
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.Configure<PaginationOptions>(builder.Configuration.GetSection(PaginationOptions.SectionName));
 builder.Services.AddScoped<ITaskService, TestSystem.Infrastructure.Services.TaskService>();
 builder.Services.AddLogging();

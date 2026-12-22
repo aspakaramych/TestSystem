@@ -7,10 +7,10 @@ namespace TestSystem.Infrastructure.Services;
 public class ClassRoomService : IClassRoomService
 {
     private readonly IClassRoomReadRepository _classRoomReadRepository;
-    private readonly IClassRoomsRepository _classRoomsRepository;
-    private readonly IUserClassRoomRepository _userClassRoomRepository;
+    private readonly IRepository<ClassRoom> _classRoomsRepository;
+    private readonly IRepository<UserClassRoom> _userClassRoomRepository;
 
-    public ClassRoomService(IClassRoomReadRepository classRoomReadRepository, IClassRoomsRepository classRoomsRepository, IUserClassRoomRepository userClassRoomRepository)
+    public ClassRoomService(IClassRoomReadRepository classRoomReadRepository, IRepository<ClassRoom> classRoomsRepository, IRepository<UserClassRoom> userClassRoomRepository)
     {
         _classRoomReadRepository = classRoomReadRepository;
         _classRoomsRepository = classRoomsRepository;

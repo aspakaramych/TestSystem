@@ -20,8 +20,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 builder.Services.AddScoped<NpgsqlConnectionFactory>();
 builder.Services.AddScoped<IPackageReadRepository, DapperPackageRepository>();
-builder.Services.AddScoped<ITaskEntityRepository, TaskEntityRepository>();
-builder.Services.AddScoped<IPackageRepository, PackageRepository>();
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
 builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection(RabbitMqOptions.SectionName));
 builder.Services.Configure<PaginationOptions>(builder.Configuration.GetSection(PaginationOptions.SectionName));
