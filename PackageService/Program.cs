@@ -1,7 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using TestSystem.Core.Configuration;
-using TestSystem.Core.Constants;
 using TestSystem.Core.Interfaces;
 using TestSystem.Infrastructure.Data;
 using TestSystem.Infrastructure.Monitoring;
@@ -13,10 +11,7 @@ using TestSystem.Infrastructure.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-{
-    options.UseNpgsql(builder.Configuration.GetConnectionString(ConnectionStringNames.Default)).UseSnakeCaseNamingConvention();
-});
+builder.Services.AddApplicationDbContext(builder.Configuration);
 
 builder.Services.AddScoped<NpgsqlConnectionFactory>();
 builder.Services.AddScoped<IPackageReadRepository, DapperPackageRepository>();

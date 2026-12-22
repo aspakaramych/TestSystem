@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using TestSystem.Core.Constants;
 using TestSystem.Core.DTOs.ClassRoomService;
 using TestSystem.Core.Interfaces;
+using TestSystem.Infrastructure.Extensions;
 
 namespace Classroom.API.Controllers;
 
@@ -24,8 +25,7 @@ public class ClassroomsController : ControllerBase
     [HttpGet("classrooms")]
     public async Task<IActionResult> GetClassRooms()
     {
-        var userIdHeader = Request.Headers[HeaderNames.UserId].ToString();
-        Guid.TryParse(userIdHeader, out var userId);
+        var userId = Request.GetUserId();
 
         try
         {
@@ -41,8 +41,7 @@ public class ClassroomsController : ControllerBase
     [HttpPost("classrooms")]
     public async Task<IActionResult> CreateClassRoom([FromBody] ClassRoomCreateRequest request)
     {
-        var userIdHeader = Request.Headers[HeaderNames.UserId].ToString();
-        Guid.TryParse(userIdHeader, out var userId);
+        var userId = Request.GetUserId();
         try
         {
             await _classRoomService.CreateClassRoomAsync(request, userId);

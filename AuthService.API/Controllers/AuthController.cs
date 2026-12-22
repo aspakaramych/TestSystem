@@ -117,9 +117,7 @@ public class AuthController : ControllerBase
     [Authorize]
     public async Task<IActionResult> Validate()
     {
-        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ??
-                          User.FindFirst(JwtRegisteredClaimNames.Sub);
-        if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+        if (!TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
@@ -132,9 +130,7 @@ public class AuthController : ControllerBase
     [Authorize]
     public async Task<IActionResult> ValidateRole()
     {
-        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ??
-                          User.FindFirst(JwtRegisteredClaimNames.Sub);
-        if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+        if (!TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
@@ -143,10 +139,19 @@ public class AuthController : ControllerBase
         {
             return Forbid();
         }
-        else
+        Response.Headers.Add(HeaderNames.UserId, userId.ToString());
+        return Ok();
+    }
+
+    private bool TryGetUserId(out Guid userId)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ??
+                          User.FindFirst(JwtRegisteredClaimNames.Sub);
+        if (userIdClaim == null)
         {
-            Response.Headers.Add(HeaderNames.UserId, userId.ToString());
-            return Ok();
+            userId = Guid.Empty;
+            return false;
         }
+        return Guid.TryParse(userIdClaim.Value, out userId);
     }
 }

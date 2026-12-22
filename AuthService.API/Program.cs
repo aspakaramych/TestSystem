@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using TestSystem.Core.Configuration;
-using TestSystem.Core.Constants;
 using TestSystem.Core.Interfaces;
 using TestSystem.Infrastructure.Data;
 using TestSystem.Infrastructure.Monitoring;
@@ -14,10 +13,7 @@ using TestSystem.Infrastructure.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("JwtSettings"));
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-{
-    options.UseNpgsql(builder.Configuration.GetConnectionString(ConnectionStringNames.Default)).UseSnakeCaseNamingConvention();
-});
+builder.Services.AddApplicationDbContext(builder.Configuration);
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<JwtOptions>(provider =>

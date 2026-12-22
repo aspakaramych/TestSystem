@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using TestSystem.Core.Configuration;
-using TestSystem.Core.Constants;
 using TestSystem.Core.DTOs.PackageService;
 using TestSystem.Core.Interfaces;
+using TestSystem.Infrastructure.Extensions;
 
 namespace PackageService.Controllers;
 
@@ -23,8 +23,7 @@ public class PackageController : ControllerBase
     [HttpPost("task/{taskId}/send/code")]
     public async Task<IActionResult> SendCode(Guid taskId, [FromBody] PackageRequest request)
     {
-        var userIdHeader = Request.Headers[HeaderNames.UserId].ToString();
-        Guid.TryParse(userIdHeader, out var userId);
+        var userId = Request.GetUserId();
         try
         {
             await _packageService.CreatePackage(taskId, userId, request);
@@ -38,8 +37,7 @@ public class PackageController : ControllerBase
     [HttpGet("packages")]
     public async Task<IActionResult> GetPackages([FromQuery] int? page = null, [FromQuery] int? pageSize = null)
     {
-        var userIdHeader = Request.Headers[HeaderNames.UserId].ToString();
-        Guid.TryParse(userIdHeader, out var userId);
+        var userId = Request.GetUserId();
         var packages = await _packageService.GetPaginatedPackages(
             page ?? _paginationOptions.DefaultPage,
             pageSize ?? _paginationOptions.DefaultPageSize,
