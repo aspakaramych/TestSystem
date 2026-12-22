@@ -2,6 +2,7 @@ using System.Formats.Tar;
 using System.Text;
 using System.Text.Json;
 using CodeExecutionWorker.Configuration;
+using CodeExecutionWorker.Languages;
 using Docker.DotNet;
 using Docker.DotNet.Models;
 using Microsoft.Extensions.Options;
@@ -16,11 +17,16 @@ public class DockerService
     private readonly ILogger<DockerService> _logger;
     private readonly DockerOptions _dockerOptions;
     private readonly SemaphoreSlim _testSemaphore;
+    private readonly ILanguageRuntimeRegistry _languageRuntimeRegistry;
 
-    public DockerService(ILogger<DockerService> logger, IOptions<DockerOptions> options)
+    public DockerService(
+        ILogger<DockerService> logger,
+        IOptions<DockerOptions> options,
+        ILanguageRuntimeRegistry languageRuntimeRegistry)
     {
         _logger = logger;
         _dockerOptions = options.Value;
+        _languageRuntimeRegistry = languageRuntimeRegistry;
         _dockerClient = new DockerClientConfiguration(new Uri(_dockerOptions.SocketPath)).CreateClient();
         _testSemaphore = new SemaphoreSlim(_dockerOptions.MaxConcurrentTests);
     }
@@ -30,18 +36,18 @@ public class DockerService
         _logger.LogInformation("Processing request {CorrelationId}", request.CorrelationId);
         
         var tests = DeserializeTests(request.Tests);
-        var (dockerImage, codeFileName, executionCommand) = GetLanguageSettings(request.Language);
+        var runtime = _languageRuntimeRegistry.Get(request.Language);
 
-        await EnsureDockerImageExists(dockerImage, cancellationToken);
+        await EnsureDockerImageExists(runtime.DockerImage, cancellationToken);
 
-        var containerId = await CreateContainerAsync(dockerImage, cancellationToken);
+        var containerId = await CreateContainerAsync(runtime.DockerImage, cancellationToken);
 
         try
         {
             await _dockerClient.Containers.StartContainerAsync(containerId, null, cancellationToken);
-            await UploadCodeAsync(containerId, codeFileName, request.Code, cancellationToken);
+            await UploadCodeAsync(containerId, runtime.CodeFileName, request.Code, cancellationToken);
 
-            var results = await RunTestsAsync(containerId, executionCommand, tests, cancellationToken);
+            var results = await RunTestsAsync(containerId, runtime.ExecutionCommand, tests, cancellationToken);
 
             return CreateResult(request, results);
         }
@@ -165,24 +171,6 @@ public class DockerService
     {
         await _dockerClient.Containers.RemoveContainerAsync(containerId,
             new ContainerRemoveParameters { Force = true }, cancellationToken);
-    }
-
-    private (string Image, string FileName, string Command) GetLanguageSettings(string language)
-    {
-        return language.ToLower() switch
-        {
-            // Образ, имя файла с решением и команда запуска: компиляция и запуск выполняются одной командой.
-            "python" => ("python:3.9-slim-buster", "main.py", "python /app/main.py"),
-            // Создаёт проект из шаблона и заменяет Program.cs решением пользователя.
-            "csharp" => ("mcr.microsoft.com/dotnet/sdk:9.0", "Program.cs", 
-                "dotnet new console --force -n app > /dev/null && mv /app/Program.cs app/Program.cs && dotnet run --project app/app.csproj"),
-            // Компилирует app.java и запускает класс app.
-            "java"   => ("amazoncorretto:17-alpine", "app.java", "javac /app/app.java && java -cp /app app"),
-            // Компилирует main.cpp и запускает получившийся бинарник.
-            "cpp"    => ("gcc:latest", "main.cpp", "g++ /app/main.cpp -o main && ./main"),
-            "go"     => ("golang:latest", "main.go", "go run /app/main.go"),
-            _        => throw new NotSupportedException($"Language {language} is not supported")
-        };
     }
 
     private async Task EnsureDockerImageExists(string dockerImage, CancellationToken cancellationToken)
