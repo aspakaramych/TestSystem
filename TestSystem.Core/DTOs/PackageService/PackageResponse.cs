@@ -1,3 +1,5 @@
+using TestSystem.Core.Entity;
+
 namespace TestSystem.Core.DTOs.PackageService;
 
 public class PackageResponse
@@ -7,4 +9,16 @@ public class PackageResponse
     public DateTime CreatedAt { get; init; }
     public string Language { get; init; }
     public string Status { get; init; }
+
+    public static PackageResponse FromEntity(Package package)
+    {
+        return new PackageResponse
+        {
+            Id = package.Id,
+            CreatedAt = package.CreatedAt,
+            Status = package.Status.ToString(),
+            TaskTitle = package.Task.Title,
+            Language = package.Language.ToString()
+        };
+    }
 }

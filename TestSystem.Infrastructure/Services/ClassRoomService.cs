@@ -23,11 +23,7 @@ public class ClassRoomService : IClassRoomService
         if (classRooms == null)
             return Enumerable.Empty<ClassRoomResponse>();
 
-        return classRooms.Select(classRoom => new ClassRoomResponse
-        {
-            Id = classRoom.Id,
-            Title = classRoom.Title,
-        });
+        return classRooms.Select(ClassRoomResponse.FromEntity);
     }
 
     public async Task CreateClassRoomAsync(ClassRoomCreateRequest request, Guid userId)

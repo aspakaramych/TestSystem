@@ -48,22 +48,9 @@ public class PackageService : IPackageService
     
         _executionCallbacks.Register(correlationId);
 
-        var message = CreateExecutionRequest(package, task, packageRequest, correlationId);
+        var message = CodeExecutionRequest.Create(package, task, packageRequest, correlationId);
 
         await PublishExecutionRequestAsync(message, correlationId);
-    }
-
-    private static CodeExecutionRequest CreateExecutionRequest(
-        Package package, TaskEntity? task, PackageRequest packageRequest, string correlationId)
-    {
-        return new CodeExecutionRequest
-        {
-            Code = packageRequest.Code,
-            Language = packageRequest.Language,
-            CorrelationId = correlationId,
-            Tests = task.Tests,
-            PackageId = package.Id
-        };
     }
 
     private async Task PublishExecutionRequestAsync(CodeExecutionRequest message, string correlationId)
@@ -84,13 +71,6 @@ public class PackageService : IPackageService
     public async Task<ICollection<PackageResponse>> GetPaginatedPackages(int page, int pageSize, Guid userId)
     {
         var packages = await _packageReadRepository.GetPackagesAsync(page, pageSize, userId);
-        return packages.Select(package => new PackageResponse
-        {
-            Id = package.Id,
-            CreatedAt = package.CreatedAt,
-            Status = package.Status.ToString(),
-            TaskTitle = package.Task.Title,
-            Language = package.Language.ToString(),
-        }).ToList();
+        return packages.Select(PackageResponse.FromEntity).ToList();
     }
 }

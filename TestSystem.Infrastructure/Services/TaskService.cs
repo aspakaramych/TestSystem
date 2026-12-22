@@ -19,11 +19,7 @@ public class TaskService : ITaskService
     public async Task<IEnumerable<TaskResponse>> GetPaginatedAsync(Guid classroomId, int page, int pageSize)
     {
         var tasks = await _taskEntityReadRepository.GetPaginatedByClassRoomIdAsync(classroomId, page, pageSize);
-        return tasks.Select(task => new TaskResponse
-        {
-            Id = task.Id,
-            Title = task.Title,
-        });
+        return tasks.Select(TaskResponse.FromEntity);
     }
 
     public async Task<TaskFullInfoResponse> GetFullInfoAsync(Guid taskId)
@@ -34,14 +30,7 @@ public class TaskService : ITaskService
             throw new KeyNotFoundException($"Task with id {taskId} not found");
         }
 
-        return new TaskFullInfoResponse
-        {
-            Id = task.Id,
-            Title = task.Title,
-            Description = task.Description,
-            InputSample = task.InputSample,
-            OutputSample = task.OutputSample,
-        };
+        return TaskFullInfoResponse.FromEntity(task);
     }
 
     public async Task CreateAsync(Guid classroomId, TaskRequest taskRequest)

@@ -49,7 +49,7 @@ public class DockerService
 
             var results = await RunTestsAsync(containerId, runtime.ExecutionCommand, tests, cancellationToken);
 
-            return CreateResult(request, results);
+            return CodeExecutionResult.FromTestResults(request, results);
         }
         finally
         {
@@ -63,8 +63,12 @@ public class DockerService
         try
         {
             var (stdout, stderr) = await ExecuteCommandInContainerAsync(containerId, command, test.Input, cancellationToken);
+            if (!string.IsNullOrWhiteSpace(stderr))
+            {
+                _logger.LogWarning("Error: {stderr}", stderr);
+            }
 
-            return IsTestPassed(stdout, stderr, test.ExpectedOutput);
+            return test.IsPassed(stdout, stderr);
         }
         catch (Exception ex)
         {
@@ -142,29 +146,6 @@ public class DockerService
         await stream.WriteAsync(inputBytes, 0, inputBytes.Length, cancellationToken);
 
         return await stream.ReadOutputToEndAsync(cancellationToken);
-    }
-
-    private bool IsTestPassed(string stdout, string stderr, string expectedOutput)
-    {
-        if (!string.IsNullOrWhiteSpace(stderr))
-        {
-            _logger.LogWarning("Error: {stderr}", stderr);
-        }
-
-        // Тест пройден, если программа ничего не писала в stderr и вывод совпал с ожидаемым;
-        // пробелы по краям не учитываются.
-        return string.IsNullOrWhiteSpace(stderr) && stdout.Trim() == expectedOutput.Trim();
-    }
-
-    private static CodeExecutionResult CreateResult(CodeExecutionRequest request, bool[] results)
-    {
-        return new CodeExecutionResult
-        {
-            CorrelationId = request.CorrelationId,
-            PackageId = request.PackageId,
-            PassedTests = results.Count(r => r == true),
-            FailedTests = results.Count(r => r == false)
-        };
     }
 
     private async Task RemoveContainerAsync(string containerId, CancellationToken cancellationToken)
