@@ -4,15 +4,21 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
 using TestSystem.Core.Configuration;
+using TestSystem.Core.Interfaces;
 
 namespace TestSystem.Infrastructure.RabbitMqService;
 
-public class RabbitMqPublisher : RabbitMqClientBase
+public class RabbitMqPublisher : RabbitMqClientBase, IMessagePublisher
 {
     private readonly ILogger<RabbitMqPublisher> _logger;
     
     public RabbitMqPublisher(IOptions<RabbitMqOptions> options, ILogger<RabbitMqPublisher> logger)
-        : base(options.Value.HostName, options.Value.RequestQueue)
+        : this(options.Value.HostName, options.Value.RequestQueue, logger)
+    {
+    }
+
+    public RabbitMqPublisher(string hostName, string defaultQueue, ILogger<RabbitMqPublisher> logger)
+        : base(hostName, defaultQueue)
     {
         _logger = logger;
     }

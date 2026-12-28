@@ -1,6 +1,6 @@
-using CodeExecutionWorker.Configuration;
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
+using TestSystem.Core.Configuration;
 using Xunit;
 
 namespace CodeExecutionWorker.Tests.Configuration;

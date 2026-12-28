@@ -1,6 +1,8 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY ["CodeExecutionWorker/CodeExecutionWorker.csproj", "CodeExecutionWorker/"]
+COPY ["TestSystem.Core/TestSystem.Core.csproj", "TestSystem.Core/"]
+COPY ["TestSystem.Infrastructure/TestSystem.Infrastructure.csproj", "TestSystem.Infrastructure/"]
 RUN dotnet restore "CodeExecutionWorker/CodeExecutionWorker.csproj"
 COPY . .
 WORKDIR "/src/CodeExecutionWorker"
@@ -9,7 +11,7 @@ RUN dotnet build "CodeExecutionWorker.csproj" -c Release -o /app/build
 FROM build AS publish
 RUN dotnet publish "CodeExecutionWorker.csproj" -c Release -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/runtime:9.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 ENTRYPOINT ["dotnet", "CodeExecutionWorker.dll"]

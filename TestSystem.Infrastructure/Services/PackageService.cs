@@ -11,7 +11,7 @@ public class PackageService : IPackageService
 {
     private readonly IRepository<Package> _packageRepository;
     private readonly ILogger<PackageService> _logger;
-    private readonly RabbitMqPublisher _rabbitPublisher;
+    private readonly IMessagePublisher _rabbitPublisher;
     private readonly IPackageReadRepository _packageReadRepository;
     private readonly IRepository<TaskEntity> _taskRepository;
     private readonly ExecutionCallbackRegistry _executionCallbacks;
@@ -19,7 +19,7 @@ public class PackageService : IPackageService
     public PackageService(
         IRepository<Package> packageRepository, 
         ILogger<PackageService> logger, 
-        RabbitMqPublisher rabbitPublisher,
+        IMessagePublisher rabbitPublisher,
         IRepository<TaskEntity> taskRepository, 
         IPackageReadRepository packageReadRepository,
         ExecutionCallbackRegistry executionCallbacks) 

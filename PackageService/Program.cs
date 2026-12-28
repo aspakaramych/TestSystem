@@ -23,6 +23,7 @@ builder.Services.Configure<PaginationOptions>(builder.Configuration.GetSection(P
 builder.Services.AddSingleton<ExecutionCallbackRegistry>();
 
 builder.Services.AddSingleton<RabbitMqPublisher>();
+builder.Services.AddSingleton<IMessagePublisher>(sp => sp.GetRequiredService<RabbitMqPublisher>());
 
 builder.Services.AddHostedService(sp => sp.GetRequiredService<RabbitMqPublisher>());
 builder.Services.AddGlobalMetrics("PackageServiceAPI");

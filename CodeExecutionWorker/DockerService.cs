@@ -6,6 +6,7 @@ using CodeExecutionWorker.Languages;
 using Docker.DotNet;
 using Docker.DotNet.Models;
 using Microsoft.Extensions.Options;
+using TestSystem.Core.RabbitModels;
 
 namespace CodeExecutionWorker;
 
