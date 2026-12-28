@@ -1,9 +1,12 @@
+using CodeExecutionWorker.Models;
+using TestSystem.Core.Entity;
+
 namespace CodeExecutionWorker.Languages;
 
 public interface ILanguageRuntime
 {
-    string Language { get; }
-    string DockerImage { get; }
+    Language Language { get; }
+    DockerImageReference DockerImage { get; }
     string CodeFileName { get; }
     string ExecutionCommand { get; }
 }

@@ -34,7 +34,7 @@ public class PackageService : IPackageService
     
     public async Task CreatePackage(Guid taskId, Guid userId, PackageRequest packageRequest)
     {
-        if (!Enum.TryParse(packageRequest.Language, out Language language))
+        if (!Enum.TryParse<Language>(packageRequest.Language, ignoreCase: true, out var language))
         {
             throw new ArgumentException("Invalid programming language specified.");
         }
@@ -48,7 +48,7 @@ public class PackageService : IPackageService
     
         _executionCallbacks.Register(correlationId);
 
-        var message = CodeExecutionRequest.Create(package, task, packageRequest, correlationId);
+        var message = CodeExecutionRequest.Create(package, task, correlationId);
 
         await PublishExecutionRequestAsync(message, correlationId);
     }

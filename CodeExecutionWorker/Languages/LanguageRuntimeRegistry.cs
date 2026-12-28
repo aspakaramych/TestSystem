@@ -1,19 +1,19 @@
+using TestSystem.Core.Entity;
+
 namespace CodeExecutionWorker.Languages;
 
 public class LanguageRuntimeRegistry : ILanguageRuntimeRegistry
 {
-    private readonly Dictionary<string, ILanguageRuntime> _runtimes;
+    private readonly Dictionary<Language, ILanguageRuntime> _runtimes;
 
     public LanguageRuntimeRegistry(IEnumerable<ILanguageRuntime> runtimes)
     {
-        _runtimes = runtimes.ToDictionary(
-            runtime => runtime.Language,
-            StringComparer.OrdinalIgnoreCase);
+        _runtimes = runtimes.ToDictionary(runtime => runtime.Language);
     }
 
-    public ILanguageRuntime Get(string language)
+    public ILanguageRuntime Get(Language language)
     {
-        if (string.IsNullOrWhiteSpace(language) || !_runtimes.TryGetValue(language, out var runtime))
+        if (!_runtimes.TryGetValue(language, out var runtime))
         {
             throw new NotSupportedException($"Language {language} is not supported");
         }

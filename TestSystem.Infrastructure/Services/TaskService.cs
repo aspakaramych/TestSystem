@@ -1,6 +1,7 @@
 using TestSystem.Core.DTOs.TaskService;
 using TestSystem.Core.Entity;
 using TestSystem.Core.Interfaces;
+using TestSystem.Core.ValueObjects;
 using TestSystem.Infrastructure.Repositories.DapperRepositories;
 
 namespace TestSystem.Infrastructure.Services;
@@ -35,6 +36,7 @@ public class TaskService : ITaskService
 
     public async Task CreateAsync(Guid classroomId, TaskRequest taskRequest)
     {
+        var testSuite = TestSuite.FromJson(taskRequest.Tests);
         var task = new TaskEntity
         {
             Id = Guid.NewGuid(),
@@ -42,7 +44,7 @@ public class TaskService : ITaskService
             Description = taskRequest.Description,
             InputSample = taskRequest.InputSample,
             OutputSample = taskRequest.OutputSample,
-            Tests = taskRequest.Tests,
+            Tests = testSuite.ToJson(),
             ClassRoomId = classroomId,
         };
         await _taskRepository.AddAsync(task);

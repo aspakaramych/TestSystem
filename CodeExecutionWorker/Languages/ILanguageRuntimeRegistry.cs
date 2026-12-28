@@ -1,6 +1,8 @@
+using TestSystem.Core.Entity;
+
 namespace CodeExecutionWorker.Languages;
 
 public interface ILanguageRuntimeRegistry
 {
-    ILanguageRuntime Get(string language);
+    ILanguageRuntime Get(Language language);
 }
